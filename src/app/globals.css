@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #1b2e21;
+  --color-cream: #f5f0e6;
+  --color-sand: #dfd7c7;
+  --color-ink: #2b1e17;
+  --color-oat: #ede8dc;
+  --color-taupe: #d6cabb;
+  --color-umber: #635248;
+  --color-clay: #a96b49;
+  --color-ivory: #fffaf0;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-cormorant);
+  --font-price: var(--font-poppins);
+}
+
+/* Styles for the header while it lies see-through over the hero. An open phone menu makes it solid. */
+@custom-variant clear {
+  &:is(.site-header[data-clear]:not(:has([aria-expanded="true"])), .site-header[data-clear]:not(:has([aria-expanded="true"])) *) {
+    @slot;
+  }
+}
+
+/* Shared page width: every section lines up on the same 1280px content column. */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 20px;
+
+  @media (width >= 40rem) {
+    padding-inline: 40px;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 80px;
+  }
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* Custom scrollbar: Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-oat);
+}
+
+::-webkit-scrollbar-thumb {
+  /* The border matches the track, so the thumb looks like a slim floating pill. */
+  border: 3px solid var(--color-oat);
+  border-radius: 999px;
+  background: var(--color-forest);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-clay);
+}
+
+/* Firefox. Kept separate because Chrome ignores the styles above when scrollbar-color is set. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-forest) var(--color-oat);
+    scrollbar-width: thin;
+  }
+}
+
+/* Navbar height, border included. */
+:root {
+  /* Height of the mountain-ridge edges around the farmers film. */
+  --ridge: clamp(30px, 4.4vw, 90px);
+  --header-h: 65px;
+
+  @media (width >= 48rem) {
+    --header-h: 85px;
+  }
+}
+
+/* Hero cloud descent. Hero.tsx sets --s (pixels scrolled) and --p (screens scrolled). */
+.hero-scene {
+  /* Keeps the cloud bank's negative margin inside, so the pinned video ends behind solid cloud. */
+  display: flow-root;
+  --s: 0px;
+  --p: 0;
+  /* Width of one cloud tile. Every layer's height and offset scale with it. */
+  --cloud-w: max(1300px, 111vw);
+}
+
+.hero-media {
+  transform: translate3d(0, calc(var(--s) * -0.06), 0)
+    scale(calc(1.04 + min(var(--p), 1) * 0.1));
+  transform-origin: 50% 30%;
+}
+
+.cloud-bank {
+  position: relative;
+  z-index: 10;
+  height: calc(var(--cloud-w) * 960 / 2048);
+  margin-top: calc(-1 * min(28svh, var(--cloud-w) * 0.19));
+  /* The next section moves up over the plain lower part of the clouds, so no empty band is left. */
+  margin-bottom: calc(var(--cloud-w) * -0.13);
+  /* On tall screens the slower layers would slide out below the front one. Only the bottom is cut,
+     2px early so no soft edge pixel shows as a line. */
+  clip-path: inset(-200vh 0 2px);
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(var(--cloud-w) * var(--ratio));
+  transform: translate3d(0, calc(var(--s) * var(--lag)), 0);
+}
+
+/* The tile repeats without a seam, so drifting by exactly one tile loops cleanly. */
+.cloud i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--cloud-w));
+  background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
+  animation: cloud-drift var(--time) linear infinite;
+}
+
+/* --lag: positive trails behind the scroll (far away), negative races ahead (close by). */
+.cloud-far {
+  --image: url("/images/clouds/far.webp");
+  --ratio: 620 / 2048;
+  --lag: 0.32;
+  --time: 260s;
+  top: calc(var(--cloud-w) * -0.08);
+}
+
+.cloud-mid {
+  --image: url("/images/clouds/mid.webp");
+  --ratio: 700 / 2048;
+  --lag: 0.15;
+  --time: 190s;
+  top: calc(var(--cloud-w) * -0.038);
+}
+
+.cloud-mid i {
+  animation-direction: reverse;
+}
+
+.cloud-front {
+  --image: url("/images/clouds/front.webp");
+  --ratio: 960 / 2048;
+  --lag: 0;
+  --time: 140s;
+  top: 0;
+}
+
+.cloud-near {
+  --image: url("/images/clouds/near.webp");
+  --ratio: 760 / 2048;
+  --lag: -0.85;
+  --time: 95s;
+  top: calc(var(--cloud-w) * 0.1);
+}
+
+.cloud-near i {
+  animation-direction: reverse;
+}
+
+@keyframes cloud-drift {
+  to {
+    transform: translate3d(calc(var(--cloud-w) * -1), 0, 0);
+  }
+}
+
+/* Full-width film whose top and bottom edges are cut like a mountain ridge. It is pulled up over the
+   section before it, so that section's own background shows above the ridge. */
+.ridge-film {
+  margin-top: calc(var(--ridge) * -1);
+  clip-path: polygon(
+    0% calc(var(--ridge) * 0.34),
+    4% calc(var(--ridge) * 0.2),
+    8% calc(var(--ridge) * 0.3),
+    13% calc(var(--ridge) * 0.06),
+    17% calc(var(--ridge) * 0.2),
+    22% calc(var(--ridge) * 0.36),
+    27% calc(var(--ridge) * 0.68),
+    32% calc(var(--ridge) * 0.9),
+    36% calc(var(--ridge) * 1),
+    40% calc(var(--ridge) * 0.82),
+    45% calc(var(--ridge) * 0.62),
+    50% calc(var(--ridge) * 0.34),
+    54% calc(var(--ridge) * 0.16),
+    58% calc(var(--ridge) * 0),
+    62% calc(var(--ridge) * 0.17),
+    66% calc(var(--ridge) * 0.13),
+    71% calc(var(--ridge) * 0.42),
+    76% calc(var(--ridge) * 0.7),
+    80% calc(var(--ridge) * 0.94),
+    83% calc(var(--ridge) * 0.88),
+    87% calc(var(--ridge) * 0.52),
+    91% calc(var(--ridge) * 0.33),
+    95% calc(var(--ridge) * 0.38),
+    100% calc(var(--ridge) * 0.08),
+    100% calc(100% - var(--ridge) * 0.55),
+    95% calc(100% - var(--ridge) * 0.8),
+    90% calc(100% - var(--ridge) * 0.62),
+    85% calc(100% - var(--ridge) * 0.3),
+    80% calc(100% - var(--ridge) * 0.12),
+    75% calc(100% - var(--ridge) * 0.22),
+    70% calc(100% - var(--ridge) * 0.05),
+    64% calc(100% - var(--ridge) * 0.3),
+    58% calc(100% - var(--ridge) * 0.56),
+    53% calc(100% - var(--ridge) * 0.86),
+    49% calc(100% - var(--ridge) * 1),
+    45% calc(100% - var(--ridge) * 0.8),
+    41% calc(100% - var(--ridge) * 0.7),
+    36% calc(100% - var(--ridge) * 0.36),
+    31% calc(100% - var(--ridge) * 0.14),
+    26% calc(100% - var(--ridge) * 0.24),
+    20% calc(100% - var(--ridge) * 0.02),
+    14% calc(100% - var(--ridge) * 0.34),
+    9% calc(100% - var(--ridge) * 0.6),
+    5% calc(100% - var(--ridge) * 0.52),
+    0% calc(100% - var(--ridge) * 0.82)
+  );
+}
+
+/* FAQ answers slide open. Browsers without support open them at once. */
+.faq-item {
+  interpolate-size: allow-keywords;
+}
+
+.faq-item::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.3s ease,
+    content-visibility 0.3s allow-discrete;
+}
+
+.faq-item[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item::details-content {
+    transition: none;
+  }
+
+  .cloud i {
+    animation: none;
+  }
+}
