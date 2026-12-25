@@ -80,6 +80,8 @@ export default function Hero() {
             loop
             playsInline
             preload="none"
+            // Video extensions add attributes to the tag before React loads. This ignores only those.
+            suppressHydrationWarning
             onPlaying={(event) => {
               event.currentTarget.style.opacity = "1";
             }}

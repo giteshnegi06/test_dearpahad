@@ -32,6 +32,8 @@ export default function FarmersVideo({
       loop
       playsInline
       preload="none"
+      // Video extensions add attributes to the tag before React loads. This ignores only those.
+      suppressHydrationWarning
       className="absolute inset-0 -z-10 size-full object-cover"
     >
       <source src={mobileSrc} type="video/mp4" media="(max-width: 640px)" />
