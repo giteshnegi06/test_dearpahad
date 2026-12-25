@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BankIcon, CashIcon } from "./icons";
 
 const linkGroups = [
   {
@@ -47,7 +48,26 @@ const linkGroups = [
   },
 ];
 
-const payments = ["UPI", "Cards", "NetBanking", "COD"];
+const paymentLogos = [
+  { name: "UPI", src: "/icons/payments/upi.svg", width: 40, height: 14 },
+  { name: "Visa", src: "/icons/payments/visa.svg", width: 34, height: 11 },
+  {
+    name: "Mastercard",
+    src: "/icons/payments/mastercard.svg",
+    width: 29,
+    height: 18,
+  },
+  { name: "RuPay", src: "/icons/payments/rupay.svg", width: 42, height: 11 },
+];
+
+// These two have no brand logo.
+const paymentLabels = [
+  { name: "Net Banking", icon: <BankIcon /> },
+  { name: "Cash on Delivery", icon: <CashIcon /> },
+];
+
+const paymentBadge =
+  "flex h-[30px] items-center justify-center rounded-[5px] border border-black/10 bg-white";
 
 const headingClass =
   "text-[11px] leading-[normal] font-bold text-ink uppercase";
@@ -125,17 +145,23 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 bg-[#535353]/29">
+      <div className="absolute inset-x-0 bottom-0 bg-forest">
         <div className="page-container flex min-h-[50px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
-          <p className="text-xs leading-[normal] text-black">
-            © 2024 dearpahad. All Rights Reserved.
+          <p className="text-[13px] leading-[normal] font-medium text-cream">
+            © 2026 dearpahad. All Rights Reserved.
           </p>
-          <ul aria-label="Payment options" className="flex gap-2">
-            {payments.map((name) => (
+          <ul aria-label="Payment options" className="flex flex-wrap gap-1.5">
+            {paymentLogos.map(({ name, src, width, height }) => (
+              <li key={name} className={`${paymentBadge} w-[52px]`}>
+                <Image src={src} alt={name} width={width} height={height} />
+              </li>
+            ))}
+            {paymentLabels.map(({ name, icon }) => (
               <li
                 key={name}
-                className="rounded-sm border border-[#b8af9e] bg-[#c8bfb0] px-2 py-[3px] text-[10px] leading-[normal] font-bold text-[#372921]"
+                className={`${paymentBadge} gap-1.5 px-2.5 text-[11px] leading-none font-semibold text-ink`}
               >
+                {icon}
                 {name}
               </li>
             ))}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope, Poppins } from "next/font/google";
+import ScrollBar from "@/components/ScrollBar";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Browser extensions add attributes to <body> before React loads. This ignores only those. */}
       <body className="font-sans" suppressHydrationWarning>
         {children}
+        <ScrollBar />
       </body>
     </html>
   );

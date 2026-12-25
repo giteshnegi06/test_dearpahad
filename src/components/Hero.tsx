@@ -57,7 +57,11 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="hero-scene relative overflow-x-clip">
+    <section
+      ref={sectionRef}
+      data-hide-scrollbar
+      className="hero-scene relative overflow-x-clip"
+    >
       {/* The hero shows no text, so this names the page for search engines and screen readers. */}
       <h1 className="sr-only">Pure Himalayan Treasures for Daily Wellness</h1>
       <div className="sticky top-0 isolate h-svh min-h-[calc(540px+var(--header-h))] overflow-hidden bg-forest">

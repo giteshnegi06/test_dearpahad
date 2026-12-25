@@ -46,32 +46,22 @@ body {
   color: var(--color-ink);
 }
 
-/* Custom scrollbar: Chrome, Edge, Safari */
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+/* ScrollBar.tsx draws the scrollbar for mouse users. Touch screens keep their own, which already floats. */
+.scroll-thumb {
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--color-oat);
-}
-
-::-webkit-scrollbar-thumb {
-  /* The border matches the track, so the thumb looks like a slim floating pill. */
-  border: 3px solid var(--color-oat);
-  border-radius: 999px;
-  background: var(--color-forest);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-clay);
-}
-
-/* Firefox. Kept separate because Chrome ignores the styles above when scrollbar-color is set. */
-@supports not selector(::-webkit-scrollbar) {
+@media (hover: hover) and (pointer: fine) and (scripting: enabled) {
   html {
-    scrollbar-color: var(--color-forest) var(--color-oat);
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroll-thumb {
+    display: block;
   }
 }
 

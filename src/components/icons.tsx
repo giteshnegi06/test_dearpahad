@@ -69,3 +69,41 @@ export function CloseIcon() {
     </Icon>
   );
 }
+
+/** Small line icons for payment methods that have no brand logo. */
+export function BankIcon() {
+  return (
+    <svg
+      aria-hidden
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 6L8 2.5L14 6H2ZM3.8 6V11.5M6.6 6V11.5M9.4 6V11.5M12.2 6V11.5M2 13.5H14M3 11.5H13" />
+    </svg>
+  );
+}
+
+export function CashIcon() {
+  return (
+    <svg
+      aria-hidden
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="1.2" y="3.8" width="13.6" height="8.4" rx="1.2" />
+      <path d="M6.2 6H9.8M6.2 7.5H9.8M6.2 6C8.9 6 8.9 9 6.2 9L8.9 10.6M3.4 8H3.5M12.5 8H12.6" />
+    </svg>
+  );
+}
