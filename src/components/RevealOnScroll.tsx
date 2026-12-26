@@ -26,12 +26,23 @@ export default function RevealOnScroll({
     if (!block) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) block.dataset.reveal = "waiting";
-        else if (entry.intersectionRatio >= amount)
+      (entries) => {
+        // Safari may report several steps at once, so the first one can be old news.
+        const now = entries[entries.length - 1];
+        if (entries.some((entry) => !entry.isIntersecting))
+          block.dataset.reveal = "waiting";
+        if (
+          now.isIntersecting &&
+          now.intersectionRatio >= amount &&
+          block.dataset.reveal !== "shown"
+        ) {
+          // Makes the browser take note of "waiting" first. Else it sees no change and moves nothing.
+          block.getBoundingClientRect();
           block.dataset.reveal = "shown";
+        }
       },
-      { threshold: [0, amount] },
+      // The last step is there in case the browser rounds the share down just below the amount.
+      { threshold: [0, amount, 1] },
     );
     observer.observe(block);
     return () => observer.disconnect();
