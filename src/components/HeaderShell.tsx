@@ -1,15 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 /** Pixels scrolled: up to the first number the bar is see-through, from the second one it is solid. */
 const fadeFrom = 60;
 const fadeTo = 360;
-
-const subscribe = (onChange: () => void) => {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-};
 
 /** How solid the bar is at the current scroll position, from 0 to 1, with a soft start and end. */
 const solidity = () => {
@@ -31,26 +26,48 @@ type HeaderShellProps = {
  */
 export default function HeaderShell({ overlay, children }: HeaderShellProps) {
   const headerRef = useRef<HTMLElement>(null);
-  const clear = useSyncExternalStore(
-    subscribe,
-    () => solidity() < 0.5,
-    () => true,
-  );
+  const barRef = useRef<HTMLSpanElement>(null);
 
+  // Written straight to the page, once per frame and only when something changes: a render of the
+  // whole header in the middle of scrolling could be felt.
   useEffect(() => {
-    if (!overlay) return;
-    const update = () =>
-      headerRef.current?.style.setProperty("--solid", solidity().toFixed(3));
+    const header = headerRef.current;
+    const bar = barRef.current;
+    if (!overlay || !header || !bar) return;
+
+    let shown = -1;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const solid = solidity();
+      if (solid === shown) return;
+      shown = solid;
+      bar.style.opacity = solid.toFixed(3);
+      header.toggleAttribute("data-clear", solid < 0.5);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
     update();
-    return subscribe(update);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [overlay]);
 
   return (
     <header
       ref={headerRef}
-      data-clear={(overlay && clear) || undefined}
-      className={`site-header sticky top-0 z-50 border-b border-transparent transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-bottom-px before:-z-10 before:border-b before:border-sand before:bg-cream before:opacity-(--solid) has-[[aria-expanded=true]]:before:opacity-100 clear:text-white ${overlay ? "-mb-(--header-h) [--solid:0]" : "[--solid:1]"}`}
+      data-clear={overlay || undefined}
+      className={`site-header sticky top-0 z-50 border-b border-transparent clear:text-white ${overlay ? "-mb-(--header-h)" : ""}`}
     >
+      <span
+        ref={barRef}
+        aria-hidden
+        className={`absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-sand bg-cream [.site-header:has(.menu-button[aria-expanded=true])>&]:opacity-100! ${overlay ? "opacity-0" : ""}`}
+      />
       {children}
     </header>
   );

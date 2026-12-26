@@ -11,7 +11,8 @@ import SizeSelect from "./SizeSelect";
 
 /**
  * Every size is a multiple of --u, which is 1px on a 200px wide card (the Figma size).
- * The whole card therefore scales as one design; narrower cards keep the 1px unit so text stays readable.
+ * The whole card therefore scales as one design, on phones too. Most text uses --t, which is the same on wide
+ * cards but shrinks more slowly on narrow ones, so it stays readable there.
  */
 export default function ProductCard({ product }: { product: Product }) {
   const { slug, name, localName, category, sizes } = product;
@@ -21,10 +22,9 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <div className="@container h-full">
-      <article className="flex h-full flex-col gap-[calc(2*var(--u))] overflow-clip rounded-[calc(12*var(--u))] border border-sand bg-ivory px-[calc(10*var(--u))] pb-[calc(9*var(--u))] [--u:max(1px,0.5cqw)] transition-shadow duration-300 hover:shadow-[0_8px_24px_rgb(43_30_23/0.1)]">
-        <div className="flex items-center justify-between gap-[calc(4*var(--u))] px-[calc(2*var(--u))] py-[calc(6*var(--u))] text-[calc(10*var(--u))] leading-[1.2] font-bold whitespace-nowrap text-forest">
-          {/* On narrow cards a long name takes two lines, which are together as high as the size menu. */}
-          <p className="min-w-0 leading-[1.15] tracking-[0.055em] whitespace-normal uppercase">
+      <article className="flex h-full flex-col gap-[calc(2*var(--u))] overflow-clip rounded-[calc(12*var(--u))] border border-sand bg-ivory px-[calc(10*var(--u))] pb-[calc(9*var(--u))] [--t:max(0.5cqw,0.35cqw+0.3px)] [--u:0.5cqw] transition-shadow duration-300 hover:shadow-[0_8px_24px_rgb(43_30_23/0.1)]">
+        <div className="flex items-center justify-between gap-[calc(4*var(--u))] px-[calc(2*var(--u))] py-[calc(6*var(--u))] text-[calc(10*var(--t))] leading-[1.2] font-bold whitespace-nowrap text-forest">
+          <p className="min-w-0 truncate text-[0.95em] tracking-[0.01em] uppercase">
             {category}
           </p>
           <SizeSelect
@@ -38,7 +38,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <CardPictures product={product} />
 
         <div className="flex grow flex-col gap-[calc(6*var(--u))] px-[calc(2*var(--u))] pt-[calc(8*var(--u))] pb-[calc(9*var(--u))]">
-          <h3 className="grow font-serif text-[19px] leading-[1.12] font-semibold tracking-[-0.01em] lining-nums @min-[195px]:text-[calc(19*var(--u))]">
+          <h3 className="grow font-serif text-[calc(19*var(--u))] leading-[1.12] font-semibold tracking-[-0.01em] lining-nums">
             <Link
               href={`/shop/${slug}`}
               className="transition-colors hover:text-clay"
@@ -52,23 +52,23 @@ export default function ProductCard({ product }: { product: Product }) {
             </Link>
           </h3>
 
-          <div className="flex flex-wrap items-center justify-between gap-y-1">
+          <div className="flex items-center justify-between gap-[calc(3*var(--u))] whitespace-nowrap">
             <p className="flex items-baseline gap-[calc(5*var(--u))] font-price leading-[1.2]">
               <span className="sr-only">Price</span>
-              <span className="text-[17px] leading-[1.2] font-medium @min-[195px]:text-[calc(18*var(--u))]">
+              <span className="text-[calc(18*var(--t))] leading-[1.2] font-medium">
                 {formatPrice(price)}
               </span>
               {originalPrice && (
                 <>
                   <span className="sr-only">Original price</span>
-                  <s className="text-[calc(10*var(--u))] leading-[1.2] text-umber">
+                  <s className="text-[calc(10*var(--t))] leading-[1.2] text-umber">
                     {formatPrice(originalPrice)}
                   </s>
                 </>
               )}
             </p>
             {discount > 0 && (
-              <p className="rounded-[calc(5*var(--u))] border border-[#c2d2bf] bg-[#e8eee3] px-[calc(6*var(--u))] py-[calc(4*var(--u))] text-[calc(9*var(--u))] leading-[1.2] font-bold whitespace-nowrap text-forest">
+              <p className="rounded-[calc(5*var(--u))] border border-[#c2d2bf] bg-[#e8eee3] px-[calc(6*var(--u))] py-[calc(4*var(--u))] text-[calc(9*var(--t))] leading-[1.2] font-bold whitespace-nowrap text-forest">
                 {discount}% OFF
               </p>
             )}
@@ -79,7 +79,7 @@ export default function ProductCard({ product }: { product: Product }) {
               slug={slug}
               size={size.label}
               aria-label={`Add ${name}, ${size.label}, to cart`}
-              className="flex h-[calc(34*var(--u))] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[calc(5*var(--u))] rounded-[calc(7*var(--u))] bg-forest text-[calc(11*var(--u))] leading-[1.2] font-bold whitespace-nowrap text-ivory transition-colors hover:bg-forest/85"
+              className="flex h-[calc(34*var(--t))] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[calc(5*var(--u))] rounded-[calc(7*var(--u))] bg-forest text-[calc(11*var(--t))] leading-[1.2] font-bold whitespace-nowrap text-ivory transition-colors hover:bg-forest/85"
             >
               <Image
                 src="/icons/shopping-bag.svg"
@@ -93,7 +93,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               aria-label={`Save ${name}`}
-              className="flex size-[calc(34*var(--u))] shrink-0 cursor-pointer items-center justify-center rounded-[calc(7*var(--u))] border border-[#d2c4ab] bg-ivory transition-colors hover:bg-oat"
+              className="flex size-[calc(34*var(--t))] shrink-0 cursor-pointer items-center justify-center rounded-[calc(7*var(--u))] border border-[#d2c4ab] bg-ivory transition-colors hover:bg-oat"
             >
               <Image
                 src="/icons/heart.svg"

@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import CartButton from "./CartButton";
 import HeaderShell from "./HeaderShell";
-import { HeartIcon, SearchIcon } from "./icons";
+import { HeartIcon } from "./icons";
 import MobileMenu from "./MobileMenu";
+import SearchField from "./SearchField";
 
 const navLinks = [
   { label: "Shop", href: "/shop" },
@@ -11,7 +12,7 @@ const navLinks = [
 ];
 
 const iconLink =
-  "flex h-11 w-9 items-center justify-center rounded-full transition-colors hover:bg-forest/8 md:w-11 clear:hover:bg-white/15";
+  "flex h-11 w-9 max-[389px]:w-8 items-center justify-center rounded-full transition-colors hover:bg-forest/8 md:w-11 clear:hover:bg-white/15";
 
 type NavbarProps = {
   /** For pages that open with a full-width picture: the bar is see-through at the top. */
@@ -22,7 +23,7 @@ export default function Navbar({ overlay = false }: NavbarProps) {
   return (
     <HeaderShell overlay={overlay}>
       {/* Equal 1fr side columns keep the logo on the true center line. */}
-      <div className="page-container grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[84px]">
+      <div className="page-container group/bar grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[84px]">
         <MobileMenu links={navLinks} />
 
         <nav
@@ -41,15 +42,18 @@ export default function Navbar({ overlay = false }: NavbarProps) {
         </nav>
 
         {/* The cream logo lies over the green one and fades in while the bar is see-through. Both sizes
-            are whole pixels in the logo's own shape, 131 x 36 and 182 x 50, which keeps its edges sharp. */}
-        <Link href="/" className="relative">
+            are whole pixels in the logo's own shape, 131 x 36 and 182 x 50 (116 x 32 on the smallest phones), which keeps its edges sharp. */}
+        <Link
+          href="/"
+          className="relative transition-opacity duration-200 max-lg:group-has-[[data-search-open]]/bar:pointer-events-none max-lg:group-has-[[data-search-open]]/bar:opacity-0"
+        >
           <Image
             src="/images/logo-primary-hd.svg"
             alt="Dear Pahad home"
             width={1347}
             height={370}
             loading="eager"
-            className="h-9 w-[131px] transition-opacity duration-300 md:h-[50px] md:w-[182px] clear:opacity-0"
+            className="h-9 w-[131px] max-[359px]:h-8 max-[359px]:w-[116px] transition-opacity duration-300 md:h-[50px] md:w-[182px] clear:opacity-0"
           />
           <Image
             src="/images/logo-reversed-hd.svg"
@@ -63,9 +67,7 @@ export default function Navbar({ overlay = false }: NavbarProps) {
 
         {/* The negative margin lines the last icon, not its tap area, up with the page edge. */}
         <div className="-mr-[7px] flex items-center justify-end md:-mr-[11px] md:gap-1">
-          <Link href="/search" aria-label="Search" className={iconLink}>
-            <SearchIcon />
-          </Link>
+          <SearchField className={iconLink} />
           <Link href="/wishlist" aria-label="Wishlist" className={iconLink}>
             <HeartIcon />
           </Link>

@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { categories, products } from "@/data/products";
+import type { ComponentProps } from "react";
+import { categories, type Product, products } from "@/data/products";
+import FilterSheet from "./FilterSheet";
+import { CheckIcon, CloseIcon } from "./icons";
 import ProductCard from "./ProductCard";
 
 const sortOptions = [
@@ -11,11 +14,9 @@ const sortOptions = [
   { value: "price-high", label: "Price: high to low" },
 ];
 
-const pill =
-  "rounded-full border px-4 py-3 text-[11px] leading-[1.24] font-bold tracking-[1.55px] whitespace-nowrap transition-colors sm:px-5";
-
-function shopUrl(category: string | null, sort: string) {
+function shopUrl(category: string | null, sort: string, search = "") {
   const params = new URLSearchParams();
+  if (search) params.set("q", search);
   if (category) params.set("category", category);
   if (sort !== "featured") params.set("sort", sort);
   const query = params.toString();
@@ -29,6 +30,7 @@ export default function ProductCatalog() {
     <CatalogView
       category={params.get("category")}
       sort={params.get("sort") ?? undefined}
+      search={params.get("q")?.trim()}
     />
   );
 }
@@ -36,11 +38,24 @@ export default function ProductCatalog() {
 type CatalogViewProps = {
   category?: string | null;
   sort?: string;
+  /** Text from the search field of the header. */
+  search?: string;
 };
+
+/** Every word has to appear somewhere in the product's name, category or short text. */
+function matches(product: Product, search: string) {
+  const { name, localName = "", category, intro } = product;
+  const text = `${name} ${localName} ${category} ${intro}`.toLowerCase();
+  return search
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
+}
 
 export function CatalogView({
   category = null,
   sort = "featured",
+  search = "",
 }: CatalogViewProps) {
   // An unknown category or order in the address falls back to the full list.
   const active = categories.find(({ slug }) => slug === category);
@@ -48,98 +63,139 @@ export function CatalogView({
     ? sort
     : "featured";
 
-  const shown = active
-    ? products.filter((product) => product.category === active.name)
-    : [...products];
+  const shown = products.filter(
+    (product) =>
+      (!active || product.category === active.name) && matches(product, search),
+  );
   if (order === "price-low")
     shown.sort((a, b) => a.sizes[0].price - b.sizes[0].price);
   if (order === "price-high")
     shown.sort((a, b) => b.sizes[0].price - a.sizes[0].price);
 
+  const filters = [{ name: "All products", slug: null }, ...categories].map(
+    ({ name, slug }) => ({
+      name,
+      href: shopUrl(slug, order),
+      count: slug
+        ? products.filter(({ category }) => category === name).length
+        : products.length,
+      // A filter starts from all products again, so it also ends a search.
+      isActive: slug === (active?.slug ?? null) && !search,
+    }),
+  );
+
   return (
     <section
       aria-labelledby="catalog-title"
-      className="page-container flex flex-col gap-7 py-8 lg:py-12"
+      className="page-container flex flex-col gap-5 pt-6 pb-10 lg:gap-6 lg:pt-7 lg:pb-14"
     >
       <h2 id="catalog-title" className="sr-only">
         {active ? active.name : "All products"}
       </h2>
 
-      {/* On wide screens the count drops to its own line, below the filters and the sort menu. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-5 xl:gap-y-7">
-        <ul
-          aria-label="Filter by category"
-          className="flex w-full flex-wrap gap-2 xl:w-auto"
-        >
-          {[{ name: "All products", slug: null }, ...categories].map(
-            ({ name, slug }) => {
-              const href = shopUrl(slug, order);
-              const isActive = slug === (active?.slug ?? null);
-              return (
-                <li key={name} className="flex">
-                  <Link
+      <div className="flex flex-col gap-2.5 lg:gap-5">
+        <div className="flex items-center justify-between gap-4 lg:border-b lg:border-sand">
+          <ul
+            aria-label="Filter by category"
+            className="hidden gap-7 lg:flex xl:gap-9"
+          >
+            {filters.map(({ name, href, isActive }) => (
+              <li key={name}>
+                <CatalogLink
+                  href={href}
+                  aria-current={isActive ? "true" : undefined}
+                  // The line under the chosen one lies on the line of the whole row.
+                  className="relative block py-5 text-[15px] leading-5 font-semibold whitespace-nowrap text-umber transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-forest after:transition-transform after:duration-300 hover:text-forest aria-[current]:text-forest aria-[current]:after:scale-x-100"
+                >
+                  {name}
+                </CatalogLink>
+              </li>
+            ))}
+          </ul>
+
+          <FilterSheet active={Boolean(active)}>
+            <ul className="divide-y divide-sand">
+              {filters.map(({ name, href, count, isActive }) => (
+                <li key={name}>
+                  <CatalogLink
                     href={href}
-                    prefetch={false}
-                    // The products are already here, so only the address has to change.
-                    onNavigate={(event) => {
-                      event.preventDefault();
-                      window.history.pushState(null, "", href);
-                    }}
                     aria-current={isActive ? "true" : undefined}
-                    className={`${pill} ${isActive ? "border-moss bg-moss text-white" : "border-taupe text-forest hover:border-forest"}`}
+                    className="flex min-h-13 items-center justify-between gap-4 text-base font-semibold text-umber aria-[current]:text-forest"
                   >
                     {name}
-                  </Link>
+                    {isActive ? (
+                      <CheckIcon />
+                    ) : (
+                      <span className="text-sm font-medium">
+                        {count || "Coming soon"}
+                      </span>
+                    )}
+                  </CatalogLink>
                 </li>
-              );
-            },
-          )}
-        </ul>
-
-        <label className="order-2 flex items-center gap-3 text-[13px] leading-[1.24] text-umber xl:order-none">
-          {/* Hidden on phones, where the longest option would push the menu to its own line. */}
-          <span className="max-sm:sr-only">Sort by</span>
-          <span className="relative flex items-center text-forest">
-            <select
-              value={order}
-              onChange={(event) =>
-                window.history.pushState(
-                  null,
-                  "",
-                  shopUrl(active?.slug ?? null, event.target.value),
-                )
-              }
-              className={`${pill} field-sizing-content cursor-pointer appearance-none border-taupe bg-transparent pr-9 hover:border-forest sm:pr-10`}
-            >
-              {sortOptions.map(({ value, label }) => (
-                <option key={value} value={value} className="bg-ivory text-ink">
-                  {label}
-                </option>
               ))}
-            </select>
-            <svg
-              aria-hidden
-              width="8"
-              height="5"
-              viewBox="0 0 8 5"
-              className="pointer-events-none absolute right-5 fill-current"
-            >
-              <path d="M0 0H8L4 5Z" />
-            </svg>
-          </span>
-        </label>
+            </ul>
+          </FilterSheet>
 
-        <p
-          role="status"
-          className="order-1 text-sm leading-[1.24] text-umber xl:order-none xl:w-full"
-        >
-          Showing {shown.length} {shown.length === 1 ? "product" : "products"}
-        </p>
+          <label className="flex items-center gap-3 text-sm text-umber">
+            {/* Hidden on phones, where the longest option would push the menu against the filter button. */}
+            <span className="max-sm:sr-only">Sort by</span>
+            <span className="relative flex items-center text-forest">
+              <select
+                value={order}
+                onChange={(event) =>
+                  window.history.pushState(
+                    null,
+                    "",
+                    shopUrl(active?.slug ?? null, event.target.value, search),
+                  )
+                }
+                className="menu-select field-sizing-content h-9 cursor-pointer appearance-none rounded-full border border-taupe bg-ivory pr-8 pl-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-forest lg:h-10 lg:pr-10 lg:pl-4.5 lg:text-sm"
+              >
+                {sortOptions.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <svg
+                aria-hidden
+                viewBox="0 0 8 5"
+                className="pointer-events-none absolute right-3.5 w-2 lg:right-4.5 lg:w-2.5 fill-none stroke-current stroke-[1.2]"
+              >
+                <path
+                  d="M1 1L4 4L7 1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </label>
+        </div>
+
+        <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
+          <p role="status" className="text-sm leading-5 text-umber">
+            {shown.length} {shown.length === 1 ? "product" : "products"}
+            {search && <span className="sr-only"> for “{search}”</span>}
+          </p>
+          {search && (
+            <Chip
+              text={`“${search}”`}
+              href={shopUrl(active?.slug ?? null, order)}
+            />
+          )}
+          {active && (
+            <Chip
+              text={active.name}
+              href={shopUrl(null, order, search)}
+              // The row of filters already shows it on wide screens, except during a search.
+              className={search ? "" : "lg:hidden"}
+            />
+          )}
+        </div>
       </div>
 
       {shown.length > 0 ? (
-        // Same columns as "Our Purest Picks", so the cards have the same size on both pages.
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-5">
+        <ul className="product-list">
           {shown.map((product) => (
             <li key={product.slug}>
               <ProductCard product={product} />
@@ -148,9 +204,51 @@ export function CatalogView({
         </ul>
       ) : (
         <p className="rounded-xl border border-sand bg-ivory px-6 py-16 text-center font-serif text-2xl text-balance leading-[1.2] font-semibold">
-          {active?.name}: coming soon
+          {search
+            ? `We found nothing for “${search}”`
+            : `${active?.name}: coming soon`}
         </p>
       )}
     </section>
+  );
+}
+
+/** Link to another view of the list. The products are already here, so only the address has to change. */
+function CatalogLink({
+  href,
+  ...props
+}: ComponentProps<typeof Link> & { href: string }) {
+  return (
+    <Link
+      {...props}
+      href={href}
+      prefetch={false}
+      onNavigate={(event) => {
+        event.preventDefault();
+        window.history.pushState(null, "", href);
+      }}
+    />
+  );
+}
+
+/** What the list is limited to. A click takes that limit away. */
+function Chip({
+  text,
+  href,
+  className = "",
+}: {
+  text: string;
+  href: string;
+  className?: string;
+}) {
+  return (
+    <CatalogLink
+      href={href}
+      aria-label={`Remove ${text}`}
+      className={`flex h-8 max-w-full items-center gap-1.5 rounded-full bg-forest/8 pr-2.5 pl-3.5 text-[13px] font-semibold text-forest transition-colors hover:bg-forest/14 [&_svg]:size-3.5 [&_svg]:shrink-0 ${className}`}
+    >
+      <span className="truncate">{text}</span>
+      <CloseIcon />
+    </CatalogLink>
   );
 }

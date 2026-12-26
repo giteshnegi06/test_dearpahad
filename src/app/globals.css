@@ -23,24 +23,61 @@
 
 /* Styles for the header while it lies see-through over the hero. An open phone menu makes it solid. */
 @custom-variant clear {
-  &:is(.site-header[data-clear]:not(:has([aria-expanded="true"])), .site-header[data-clear]:not(:has([aria-expanded="true"])) *) {
+  &:is(
+    .site-header[data-clear]:not(:has(.menu-button[aria-expanded="true"])),
+    .site-header[data-clear]:not(:has(.menu-button[aria-expanded="true"])) *
+  ) {
     @slot;
   }
 }
 
-/* Shared page width: every section lines up on the same 1280px content column. */
+/* Shared page width: every section lines up on the same content column. It is 1280px wide on common
+   desktops and grows from 1600px wide screens on, up to 1600px. */
 @utility page-container {
+  --gutter: 20px;
   margin-inline: auto;
   width: 100%;
-  max-width: 1440px;
-  padding-inline: 20px;
+  max-width: clamp(1440px, 50vw + 640px, 1760px);
+  padding-inline: var(--gutter);
+
+  @media (width < 22.5rem) {
+    --gutter: 14px;
+  }
+
+  /* Small laptops keep the narrow margins, so that the product cards do not get smaller there. */
+  @media (width >= 40rem) {
+    --gutter: clamp(40px, 25vw - 280px, 80px);
+  }
+}
+
+/* Rows of product cards. The number of columns rises so late that the cards get larger, not smaller,
+   from phone to tablet to desktop. A wrapping row, so that an incomplete last one can be centered. */
+@utility product-list {
+  --cols: 2;
+  --gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
 
   @media (width >= 40rem) {
-    padding-inline: 40px;
+    --gap: 16px;
+  }
+
+  @media (width >= 48rem) {
+    --cols: 3;
   }
 
   @media (width >= 64rem) {
-    padding-inline: 80px;
+    --cols: 4;
+  }
+
+  @media (width >= 80rem) {
+    --cols: 5;
+    --gap: 20px;
+  }
+
+  > li {
+    width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   }
 }
 
@@ -79,7 +116,148 @@ body {
   }
 }
 
-/* Hero cloud descent. Hero.tsx sets --s (pixels scrolled) and --p (screens scrolled). */
+/* Search field of the header. It always has its full width and only a growing part of it is shown, so
+   nothing else in the header has to move. Its right end lies on the search icon. */
+.search-field {
+  /* Phones: from the menu button to the icon, over the logo. 2 icons and the menu button stay free. */
+  width: calc(100vw - 2 * var(--gutter) - 101px);
+  opacity: 0;
+  clip-path: inset(0 0 0 calc(100% - 44px) round 999px);
+  translate: 0 -50%;
+
+  @media (width < 390px) {
+    width: calc(100vw - 2 * var(--gutter) - 93px);
+  }
+
+  @media (width >= 48rem) {
+    width: 380px;
+  }
+
+  /* From here the field fits between the logo (182px, on the centre line) and the icon. */
+  @media (width >= 64rem) {
+    width: min(50vw - var(--gutter) - 91px - 112px, 420px);
+  }
+
+  > input {
+    opacity: 0;
+    translate: 24px 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      clip-path 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.15s ease-in 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+
+    > input {
+      transition:
+        opacity 0.2s,
+        translate 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+
+  [data-search-open] > & {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 999px);
+
+    > input {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.1s,
+        background-color 0.2s,
+        border-color 0.2s;
+
+      > input {
+        transition:
+          opacity 0.3s 0.12s,
+          translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+  }
+}
+
+/* The magnifying glass turns into a cross. */
+.search-button > svg {
+  position: absolute;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.25s,
+      rotate 0.35s,
+      scale 0.35s;
+  }
+
+  &:last-child,
+  [data-search-open] > .search-button > &:first-child {
+    opacity: 0;
+    rotate: 90deg;
+    scale: 0.6;
+  }
+
+  [data-search-open] > .search-button > &:last-child {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 0.85;
+  }
+}
+
+/* Messages of the top bar. Each one glides in from the right, rests in the middle and glides out to the
+   left while the next one follows. Three messages, 5 seconds each. */
+.announcements li {
+  /* Longer than the longest message, so two of them never touch. */
+  --way: min(100vw, 380px);
+  animation: announce 15s infinite both;
+
+  /* The first one is already in the middle when the page opens. */
+  &:nth-child(1) {
+    animation-delay: -1.5s;
+  }
+
+  &:nth-child(2) {
+    animation-delay: 3.5s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 8.5s;
+  }
+
+  /* With reduced motion they only fade. */
+  @media (prefers-reduced-motion: reduce) {
+    --way: 0px;
+  }
+}
+
+.announcements:hover li {
+  animation-play-state: paused;
+}
+
+@keyframes announce {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--way), 0, 0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  10%,
+  33.333% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  43.333%,
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--way) * -1), 0, 0);
+  }
+}
+
+/* Hero cloud descent. The browser ties it to the scrolling by itself, see "cloud-rise". For browsers
+   that cannot do that, Hero.tsx sets --s (pixels scrolled) and --p (screens scrolled). */
 .hero-scene {
   /* Keeps the cloud bank's negative margin inside, so the pinned video ends behind solid cloud. */
   display: flow-root;
@@ -87,19 +265,89 @@ body {
   --p: 0;
   /* Width of one cloud tile. Every layer's height and offset scale with it. */
   --cloud-w: max(1300px, 111vw);
+  /* Height of the pinned picture. Phones held sideways are lower than this, so there it scrolls a little. */
+  --stage: max(100svh, 400px);
+  /* Scroll distance after which the hero is gone. */
+  --travel: calc(var(--stage) + var(--cloud-w) * 0.34);
 }
 
-.hero-media {
-  transform: translate3d(0, calc(var(--s) * -0.06), 0)
-    scale(calc(1.04 + min(var(--p), 1) * 0.1));
-  transform-origin: 50% 30%;
+/* The packs that take turns in front of the mountains, see HeroPacks.tsx. */
+.hero-packs {
+  /* Height of the middle pack, by screen width on phones and tablets and by screen height on wider
+     screens, and the distance to its neighbours. */
+  --pack-h: min(var(--stage) * 0.46, var(--stage) - 230px, 120px + 31vw, 680px);
+  --step: max(29vw, var(--pack-h) * 0.66);
+
+  /* On phones only a small part of the packs beside the middle one shows. */
+  @media (width < 40rem) {
+    --step: 57vw;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-float 7s ease-in-out infinite alternate;
+  }
+}
+
+/* HeroPack in HeroPacks.tsx sets the place and moves it. The box has no width and the picture hangs
+   centred over it: a transform with percentages would have to run on the page's main thread. */
+.hero-pack {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  width: 0;
+  height: var(--pack-h);
+  /* Changes nothing here. HeroPacks.tsx reads the step in pixels from it. */
+  column-gap: var(--step);
+  transition: opacity 0.6s;
+}
+
+/* The old name sinks away while the new one rises into its place. */
+.hero-pack-name {
+  opacity: 0;
+  transform: translateY(8px);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.3s ease-in-out,
+      transform 0.3s ease-in-out;
+  }
+
+  &[data-current] {
+    opacity: 1;
+    transform: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-duration: 0.55s;
+      transition-delay: 0.08s;
+      transition-timing-function: ease-out;
+    }
+  }
+}
+
+@keyframes hero-float {
+  from {
+    transform: translate3d(0, -5px, 0);
+  }
+  to {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+/* The name and price travel up with the clouds and are gone before they reach the pack's label. */
+.hero-pack-info {
+  padding-bottom: 72px;
+  opacity: calc(1 - var(--p) * 4);
 }
 
 .cloud-bank {
   position: relative;
   z-index: 10;
   height: calc(var(--cloud-w) * 960 / 2048);
-  margin-top: calc(-1 * min(28svh, var(--cloud-w) * 0.19));
+  margin-top: calc(
+    -1 * min(max(var(--stage) * 0.28, 180px), var(--cloud-w) * 0.19)
+  );
   /* The next section moves up over the plain lower part of the clouds, so no empty band is left. */
   margin-bottom: calc(var(--cloud-w) * -0.13);
   /* On tall screens the slower layers would slide out below the front one. Only the bottom is cut,
@@ -125,6 +373,45 @@ body {
   animation: cloud-drift var(--time) linear infinite;
 }
 
+/* Runs beside the page's own work, so the clouds never fall behind the finger or the mouse wheel. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cloud {
+      transform: none;
+      animation: cloud-rise linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--travel);
+    }
+
+    .hero-pack-info {
+      opacity: 1;
+      animation: info-leave linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 25vh;
+    }
+  }
+}
+
+@keyframes cloud-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--travel) * var(--lag)), 0);
+  }
+}
+
+@keyframes info-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Nothing moves while the hero is off the screen. */
+.hero-scene[data-away] :is(.cloud i, .hero-packs) {
+  animation-play-state: paused;
+}
+
 /* --lag: positive trails behind the scroll (far away), negative races ahead (close by). */
 .cloud-far {
   --image: url("/images/clouds/far.webp");
@@ -132,6 +419,11 @@ body {
   --lag: 0.32;
   --time: 260s;
   top: calc(var(--cloud-w) * -0.08);
+
+  /* Hardly visible on a narrow screen, where it would only cost graphics memory. */
+  @media (width < 48rem) {
+    display: none;
+  }
 }
 
 .cloud-mid {
@@ -242,20 +534,31 @@ body {
   height: auto;
 }
 
-/* Pack size menu on the product cards. Browsers that can style the opened list show it in the site's
+/* Drop-down menus: pack size on the product cards and sort order in the shop. Browsers that can style the opened list show it in the site's
    colours; the others keep their own list. */
-.size-select option {
+.menu-select option {
   background: var(--color-ivory);
   color: var(--color-ink);
 }
 
+.menu-select {
+  &:focus-visible {
+    outline: 2px solid rgb(27 46 33 / 0.35);
+    outline-offset: 2px;
+  }
+
+  + svg {
+    transition: rotate 0.25s;
+  }
+}
+
 @supports (appearance: base-select) {
-  .size-select,
-  .size-select::picker(select) {
+  .menu-select,
+  .menu-select::picker(select) {
     appearance: base-select;
   }
 
-  .size-select {
+  .menu-select {
     align-items: center;
 
     &::picker-icon {
@@ -265,19 +568,45 @@ body {
     &::picker(select) {
       min-width: 96px;
       margin-block: 6px;
-      padding: 5px;
-      border: 1px solid var(--color-taupe);
-      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid var(--color-sand);
+      border-radius: 14px;
       background: var(--color-ivory);
       box-shadow: 0 12px 32px rgb(43 30 23 / 0.18);
       /* Lines the list up with the button's right edge. */
       position-area: block-end span-inline-start;
+      opacity: 0;
+      translate: 0 -6px;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 0.18s,
+          translate 0.18s ease-out,
+          display 0.18s allow-discrete,
+          overlay 0.18s allow-discrete;
+      }
+    }
+
+    &:open::picker(select) {
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+
+    &:open + svg {
+      rotate: 180deg;
     }
 
     option {
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
       font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
       cursor: pointer;
 
       &:is(:hover, :focus-visible) {
@@ -402,20 +731,52 @@ body {
   }
 }
 
-/* On small screens the payment logos would lie under the button, so the footer gets room for it. */
-@media (width < 64rem) {
-  body:has(.floating-cart) .footer-end {
-    padding-bottom: 88px;
+/* The cart button lies at the bottom of the screen, so the name and price in the hero move up. */
+body:has(.floating-cart) .hero-pack-info {
+  padding-bottom: 132px;
+}
+
+/* A phone held sideways has no height for that, so there the two lie side by side. */
+@media (height < 30rem) and (width >= 52rem) {
+  body:has(.floating-cart) .hero-pack-info {
+    justify-content: flex-start;
+    padding-bottom: 72px;
+  }
+
+  div:has(> .floating-cart) {
+    justify-content: flex-end;
   }
 }
 
-/* Cart panel: slides in from the right, over a dimmed page that does not scroll. */
-html:has(.cart-drawer[open]) {
+/* Up to laptop size the button would lie on the payment logos at the end of the page, so there it moves
+   up. FooterBar.tsx sets the distance. */
+.floating-cart-place {
+  @media (width < 100rem) {
+    transform: translateY(var(--cart-lift, 0px));
+    transition: transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Cart panel and shop filter: slide in from the right and from below, over a dimmed page that does not scroll. */
+html:has(.cart-drawer[open], .filter-sheet[open]) {
   overflow: hidden;
 }
 
-.cart-drawer {
-  translate: 100% 0;
+/* Golden peak and clouds behind the title and the delivery bar. The plain grey shows while they load. */
+.cart-sky {
+  background:
+    url("/images/cart/golden-peak-v2.webp") 50% 0 / 430px auto no-repeat,
+    linear-gradient(#444a50 60%, transparent 85%) 0 0 / 100% 300px no-repeat;
+}
+
+.cart-drawer,
+.filter-sheet {
+  --away: 100% 0;
+  translate: var(--away);
   transition:
     translate 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
     display 0.35s allow-discrete,
@@ -440,7 +801,7 @@ html:has(.cart-drawer[open]) {
 
   @starting-style {
     &[open] {
-      translate: 100% 0;
+      translate: var(--away);
 
       &::backdrop {
         opacity: 0;
@@ -449,10 +810,16 @@ html:has(.cart-drawer[open]) {
   }
 }
 
+.filter-sheet {
+  --away: 0 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faq-item::details-content,
   .cart-drawer,
-  .cart-drawer::backdrop {
+  .cart-drawer::backdrop,
+  .filter-sheet,
+  .filter-sheet::backdrop {
     transition: none;
   }
 

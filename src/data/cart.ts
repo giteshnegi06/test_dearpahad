@@ -103,8 +103,6 @@ export const setQuantity = (slug: string, size: string, quantity: number) =>
 export const removeFromCart = (slug: string, size: string) =>
   save(getItems().filter((item) => !isSame(item, slug, size)));
 
-export const clearCart = () => save([]);
-
 /** The cart is empty on the server and until the page has loaded in the browser. */
 export function useCart() {
   const current = useSyncExternalStore(subscribe, getItems, () => noItems);

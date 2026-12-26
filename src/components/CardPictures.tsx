@@ -11,7 +11,7 @@ const showFor = 60_000;
 /** A finger has to move this many pixels sideways to change the picture. */
 const swipeDistance = 30;
 
-const sizes = "(max-width: 768px) 50vw, 312px";
+const sizes = "(max-width: 768px) 50vw, 385px";
 
 /**
  * The two pictures of a product card: the pack and, fading over it, what is in it. They take turns

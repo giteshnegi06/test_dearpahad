@@ -1,19 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { HeroPackInfo, HeroPacks, usePackRing } from "./HeroPacks";
 
 /**
  * Pinned video hero with clouds that rise over it on scroll.
  *
  * The stage stays in place while the cloud bank below it scrolls up and covers
- * the mountains. Each layer moves at its own speed, which gives the depth.
- * The effect below only writes --s (pixels scrolled) and --p (screens scrolled);
- * all movement is plain CSS in globals.css.
+ * the mountains and the packs. Each cloud layer moves at its own speed, which gives the depth.
+ * All movement is plain CSS in globals.css.
  */
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** The clouds have risen far enough to cover the packs. */
+  const [covered, setCovered] = useState(false);
+  const ring = usePackRing(covered);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -22,35 +25,62 @@ export default function Hero() {
     // The still photo and natural scrolling remain for people who prefer less motion.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // Firefox, for example, cannot tie the clouds to the scrolling in CSS yet.
+    const needsHelp = !CSS.supports("animation-timeline: scroll()");
+    let playing = false;
+    let onScreen = true;
+    let ready = false;
+    const updateVideo = () => {
+      // Further down solid clouds hide the film, long before the section itself is gone.
+      const wanted =
+        ready && onScreen && window.scrollY < window.innerHeight * 1.15;
+      if (wanted === playing) return;
+      playing = wanted;
+      if (wanted) video.play().catch(() => {});
+      else video.pause();
+    };
+
     let frame = 0;
     const update = () => {
       frame = 0;
-      const scrolled = Math.min(
-        Math.max(window.scrollY, 0),
-        section.offsetHeight,
-      );
-      section.style.setProperty("--s", `${scrolled}px`);
-      section.style.setProperty("--p", `${scrolled / window.innerHeight}`);
+      if (!onScreen) return;
+      const scrolled = Math.max(window.scrollY, 0);
+      if (needsHelp) {
+        section.style.setProperty("--s", `${scrolled}px`);
+        section.style.setProperty("--p", `${scrolled / window.innerHeight}`);
+      }
+      setCovered(scrolled > window.innerHeight * 0.4);
+      updateVideo();
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    // Play only while the hero is on screen, to save battery and data.
+    // Everything rests while the hero is off the screen, to save battery and data.
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {});
-      else video.pause();
+      onScreen = entry.isIntersecting;
+      section.toggleAttribute("data-away", !onScreen);
+      update();
+      updateVideo();
     });
 
+    // The film is large, so everything the page needs loads first. The photo shows until then.
+    const start = () => {
+      ready = true;
+      updateVideo();
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
     update();
-    // Start right away; the observer only reports after the first paint.
-    video.play().catch(() => {});
     observer.observe(section);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      video.pause();
+      window.removeEventListener("load", start);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -62,10 +92,10 @@ export default function Hero() {
       data-hide-scrollbar
       className="hero-scene relative overflow-x-clip"
     >
-      {/* The hero shows no text, so this names the page for search engines and screen readers. */}
+      {/* The hero shows no headline, so this names the page for search engines and screen readers. */}
       <h1 className="sr-only">Pure Himalayan Treasures for Daily Wellness</h1>
-      <div className="sticky top-0 isolate h-svh min-h-[calc(540px+var(--header-h))] overflow-hidden bg-forest">
-        <div className="hero-media absolute inset-0 -z-10">
+      <div className="sticky top-0 isolate h-(--stage) overflow-hidden bg-forest">
+        <div className="absolute inset-0 -z-10">
           <Image
             src="/images/hero-peaks.jpg"
             alt=""
@@ -96,9 +126,12 @@ export default function Hero() {
               type="video/mp4"
               media="(max-aspect-ratio: 2/3)"
             />
-            <source src="/videos/hero-peaks.mp4" type="video/mp4" />
+            <source src="/videos/hero-peaks-v2.mp4" type="video/mp4" />
           </video>
+          {/* Calms the picture behind the packs. */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_52%,rgb(16_30_40/0.5),transparent)]" />
         </div>
+        <HeroPacks ring={ring} />
       </div>
 
       <div aria-hidden className="cloud-bank">
@@ -115,6 +148,7 @@ export default function Hero() {
           <i />
         </div>
       </div>
+      <HeroPackInfo ring={ring} hidden={covered} />
     </section>
   );
 }

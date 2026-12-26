@@ -31,7 +31,7 @@ export default function DeliveryCheck() {
           inputMode="numeric"
           autoComplete="postal-code"
           maxLength={6}
-          placeholder="Enter your 6-digit PIN code"
+          placeholder="6-digit PIN code"
           aria-describedby="delivery-result"
           aria-invalid={result === "invalid"}
           onChange={() => setResult(null)}

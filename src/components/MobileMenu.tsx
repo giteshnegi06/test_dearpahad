@@ -43,7 +43,7 @@ export default function MobileMenu({ links }: MobileMenuProps) {
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen(!open)}
-        className="-ml-[11px] flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-forest/8 clear:hover:bg-white/15"
+        className="menu-button -ml-[11px] flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-forest/8 clear:hover:bg-white/15"
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>

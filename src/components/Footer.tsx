@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import FooterBar from "./FooterBar";
 import { BankIcon, CashIcon } from "./icons";
 import RevealOnScroll from "./RevealOnScroll";
 
@@ -42,7 +43,7 @@ const paymentLabels = [
 ];
 
 const paymentBadge =
-  "flex h-[30px] items-center justify-center rounded-[5px] border border-black/10 bg-white";
+  "flex h-[25px] items-center justify-center rounded-[5px] border border-black/10 bg-white sm:h-[30px]";
 
 export default function Footer() {
   return (
@@ -59,7 +60,7 @@ export default function Footer() {
               autoComplete="email"
               aria-label="Email address for new arrivals and offers"
               placeholder="Get news and offers by email"
-              className="min-w-0 flex-1 py-[11px] pr-2 pl-5 text-base leading-4 text-ink outline-none placeholder:text-umber md:text-[13px] md:leading-4"
+              className="min-w-0 flex-1 py-[11px] pr-2 pl-5 text-base leading-4 text-ink outline-none placeholder:text-[clamp(13px,4vw,16px)] placeholder:text-umber md:placeholder:text-[13px] md:text-[13px] md:leading-4"
             />
             <button
               type="button"
@@ -115,22 +116,35 @@ export default function Footer() {
         />
       </RevealOnScroll>
 
-      {/* On large screens the bar lies over the drawing, which shows through a little. The blur keeps the text readable. */}
-      <div className="footer-end inset-x-0 bottom-0 bg-forest lg:absolute lg:bg-forest/75 lg:backdrop-blur-[3px]">
-        <div className="page-container flex min-h-[50px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
-          <p className="text-[13px] leading-[normal] font-medium text-cream">
+      {/* The bar lies over the drawing, which shows through a little. */}
+      <FooterBar>
+        <div className="page-container flex min-h-[50px] flex-col items-center justify-between gap-x-4 gap-y-2 py-2.5 lg:flex-row lg:py-2">
+          <p className="text-xs leading-[normal] font-medium text-cream sm:text-[13px]">
             © 2026 dearpahad. All Rights Reserved.
           </p>
-          <ul aria-label="Payment options" className="flex flex-wrap gap-1.5">
+          {/* On phones everything shrinks a little with the screen, so all six stay in one line. */}
+          <ul
+            aria-label="Payment options"
+            className="flex justify-center gap-[clamp(3px,1.2vw,6px)]"
+          >
             {paymentLogos.map(({ name, src, width, height }) => (
-              <li key={name} className={`${paymentBadge} w-[52px]`}>
-                <Image src={src} alt={name} width={width} height={height} />
+              <li
+                key={name}
+                className={`${paymentBadge} w-[clamp(28px,9.4vw,52px)]`}
+              >
+                <Image
+                  src={src}
+                  alt={name}
+                  width={width}
+                  height={height}
+                  className="h-auto max-w-[78%] sm:max-w-none"
+                />
               </li>
             ))}
             {paymentLabels.map(({ name, icon }) => (
               <li
                 key={name}
-                className={`${paymentBadge} gap-1.5 px-2.5 text-[11px] leading-none font-semibold text-ink`}
+                className={`${paymentBadge} gap-1.5 px-[clamp(4px,1.4vw,10px)] text-[clamp(8.5px,2.5vw,11px)] leading-none font-semibold whitespace-nowrap text-ink max-sm:[&_svg]:hidden`}
               >
                 {icon}
                 {name}
@@ -138,7 +152,7 @@ export default function Footer() {
             ))}
           </ul>
         </div>
-      </div>
+      </FooterBar>
     </footer>
   );
 }

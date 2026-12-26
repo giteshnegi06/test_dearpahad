@@ -29,7 +29,7 @@ export default function FarmersSection() {
         />
         <h2
           id="farmers-title"
-          className="max-w-[1100px] px-5 text-center text-[30px] leading-[1.15] font-extrabold tracking-[0.02em] text-balance text-white uppercase text-shadow-lg sm:text-[42px] lg:text-[54px]"
+          className="max-w-[1100px] px-5 text-center text-[clamp(26px,7.7vw,30px)] leading-[1.15] font-extrabold tracking-[0.02em] text-balance text-white uppercase text-shadow-lg sm:text-[42px] lg:text-[54px] min-[2200px]:text-[72px]"
         >
           Grown with pride in the mountains
         </h2>

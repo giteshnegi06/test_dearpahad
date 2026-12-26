@@ -63,7 +63,7 @@ export default function WhyUs() {
           </p>
         </div>
 
-        <ul className="mt-10 grid w-full max-w-[1260px] grid-cols-2 justify-items-center gap-x-5 gap-y-10 sm:gap-x-10 lg:mt-[72px] lg:grid-cols-4 lg:gap-x-8 xl:gap-x-[100px]">
+        <ul className="mt-10 grid w-full max-w-[1260px] grid-cols-4 justify-items-center gap-x-2.5 sm:gap-x-5 lg:mt-[72px] lg:gap-x-8 xl:gap-x-[100px]">
           {reasons.map(({ title, image, height, text }) => (
             <li
               key={title}
@@ -78,11 +78,15 @@ export default function WhyUs() {
                   className="h-auto w-full"
                 />
               </div>
-              <h3 className="font-serif text-[22px] leading-[1.21] font-bold text-forest sm:text-[28px]">
+              <h3 className="font-serif text-[clamp(10.5px,3.1vw,22px)] leading-[1.21] font-bold whitespace-nowrap text-forest lg:text-[28px]">
                 {title}
               </h3>
-              <span aria-hidden className="h-0.5 w-10 bg-[#8b5e3c]" />
-              <p className="mt-2 text-[13px] leading-[1.6] text-[#2d1c12]">
+              <span
+                aria-hidden
+                className="mt-0.5 h-px w-6 bg-[#8b5e3c] sm:mt-0 sm:h-0.5 sm:w-10"
+              />
+              {/* A quarter of a phone is too narrow to read this in, so there it is only read out. */}
+              <p className="mt-2 text-xs leading-[1.6] text-[#2d1c12] max-sm:sr-only lg:text-[13px]">
                 {text}
               </p>
             </li>

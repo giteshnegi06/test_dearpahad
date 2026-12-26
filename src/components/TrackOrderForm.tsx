@@ -5,7 +5,7 @@ import { useState } from "react";
 type Result = "order" | "phone" | "ready" | null;
 
 const field =
-  "h-12 w-full min-w-0 rounded-lg border border-taupe bg-linen px-3.5 text-base text-ink placeholder:text-umber aria-invalid:border-rust sm:text-sm";
+  "h-12 w-full min-w-0 rounded-lg border border-taupe bg-linen px-3.5 text-base text-ink placeholder:text-[clamp(14px,4vw,16px)] placeholder:text-umber sm:placeholder:text-sm aria-invalid:border-rust sm:text-sm";
 
 /** Checks only that both fields are filled in properly. There is no order system to ask yet. */
 export default function TrackOrderForm() {

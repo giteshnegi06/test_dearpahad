@@ -16,11 +16,7 @@ export default function MoreProducts({
   const others = products
     .filter(({ slug }) => slug !== currentSlug)
     .slice(0, 5);
-  // Four products get four wider columns, so the row has no empty place at its end.
-  const columns =
-    others.length === 5
-      ? "md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-      : "lg:grid-cols-4";
+  const isFour = others.length === 4;
 
   return (
     <section
@@ -30,20 +26,33 @@ export default function MoreProducts({
       <div className="flex items-center justify-between gap-4">
         <h2
           id="more-title"
-          className="font-serif text-[30px] leading-[1.15] font-semibold sm:text-[44px] sm:leading-[1.25]"
+          className="font-serif text-[clamp(20px,6vw,30px)] leading-[1.15] font-semibold sm:text-[44px] sm:leading-[1.25]"
         >
           {title}
         </h2>
         <Link
           href="/shop"
-          className="shrink-0 rounded-full border border-taupe px-[18px] py-3 text-xs leading-[1.25] font-bold tracking-[1.5px] whitespace-nowrap text-forest uppercase transition-colors hover:border-forest hover:bg-forest hover:text-white sm:px-[23px] sm:py-3.5"
+          className="shrink-0 rounded-full border border-taupe px-4 py-3 text-xs leading-[1.25] font-bold tracking-[1.5px] whitespace-nowrap text-forest uppercase transition-colors hover:border-forest hover:bg-forest hover:text-white sm:px-[23px] sm:py-3.5"
         >
           Shop all
         </Link>
       </div>
-      <ul className={`grid grid-cols-2 gap-3 sm:gap-4 xl:gap-5 ${columns}`}>
-        {others.map((product) => (
-          <li key={product.slug}>
+      {/* Four products get four wider columns on large screens, so the row has no empty place at its end. */}
+      <ul
+        className={`product-list justify-center ${isFour ? "xl:[--cols:4]" : ""}`}
+      >
+        {others.map((product, index) => (
+          <li
+            key={product.slug}
+            // Left out where it would sit alone below a full row.
+            className={
+              isFour && index === 3
+                ? "md:max-lg:hidden"
+                : index === 4
+                  ? "lg:max-xl:hidden"
+                  : ""
+            }
+          >
             <ProductCard product={product} />
           </li>
         ))}
