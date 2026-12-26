@@ -16,9 +16,9 @@ import { ArrowRightIcon } from "./icons";
 import Skeleton from "./Skeleton";
 
 /** How long a pack stays in the middle, in milliseconds. */
-const showFor = 5500;
+const showFor = 4500;
 /** How long the packs move, in milliseconds: calm by themselves, faster after a swipe or an arrow. */
-const calmTurn = 2000;
+const calmTurn = 1800;
 const quickTurn = 1400;
 /** Part of that time after which the new pack is almost in the middle. Its name and price show then. */
 const arrivesAt = 0.62;

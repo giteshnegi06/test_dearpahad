@@ -60,7 +60,7 @@ const paymentBadge =
 
 export default function Footer() {
   return (
-    <footer className="lazy-section relative isolate overflow-hidden bg-[#f1e7db] text-[#4a3728] [--tall:calc(460px+60vw)] sm:[--tall:calc(397px+60vw)] md:[--tall:calc(285px+46.5vw)] lg:[--tall:calc(245px+31.25vw)]">
+    <footer className="relative isolate overflow-hidden bg-[#f1e7db] text-[#4a3728]">
       <RevealOnScroll className="footer-content page-container flex flex-col gap-9 pt-12 pb-10 md:flex-row md:justify-between lg:pt-14 lg:pb-12">
         <div className="flex flex-col gap-5">
           <p className="max-w-[300px] font-serif text-[30px] leading-[1.1] font-semibold text-forest lg:text-[36px]">

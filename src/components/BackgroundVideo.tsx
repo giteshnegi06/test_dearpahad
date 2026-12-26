@@ -2,15 +2,36 @@
 
 import { useEffect, useRef } from "react";
 
+type Film = { video: HTMLVideoElement; small: boolean; visible: boolean };
+
+const films = new Set<Film>();
+
+/** Plays the films on screen. Small ones wait while a large one is there: two at once make scrolling jerky. */
+function playVisible() {
+  const largeVisible = [...films].some(
+    ({ small, visible }) => !small && visible,
+  );
+  for (const { video, small, visible } of films) {
+    // Browsers may refuse autoplay, for example in low power mode. The cover picture stays then.
+    if (visible && !(small && largeVisible)) video.play().catch(() => {});
+    else video.pause();
+  }
+}
+
+type BackgroundVideoProps = {
+  src: string;
+  /** Lighter version for phones. */
+  mobileSrc?: string;
+  /** For the film in a button, which stands still while a large film is on screen. */
+  small?: boolean;
+};
+
 /** Silent looping background film. It plays only while on screen, and not at all with reduced motion. */
 export default function BackgroundVideo({
   src,
   mobileSrc,
-}: {
-  src: string;
-  /** Lighter version for phones. */
-  mobileSrc?: string;
-}) {
+  small = false,
+}: BackgroundVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -18,14 +39,20 @@ export default function BackgroundVideo({
     if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
 
+    const film: Film = { video, small, visible: false };
+    films.add(film);
     const observer = new IntersectionObserver(([entry]) => {
-      // Browsers may refuse autoplay, for example in low power mode. The cover picture stays then.
-      if (entry.isIntersecting) video.play().catch(() => {});
-      else video.pause();
+      film.visible = entry.isIntersecting;
+      playVisible();
     });
     observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      films.delete(film);
+      video.pause();
+      playVisible();
+    };
+  }, [small]);
 
   return (
     <video

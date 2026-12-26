@@ -222,7 +222,8 @@ body {
 }
 
 /* A section below the first screen. The browser builds it, and loads its pictures, only when it comes
-   near. Until then --tall stands in for its height, so it should be close to the real one. */
+   near. Until then --tall stands in for its height, so it should be close to the real one: the page shifts
+   by the difference, which shows as a jump while scrolling. Not worth it for sections of plain text. */
 @utility lazy-section {
   content-visibility: auto;
   contain-intrinsic-block-size: auto var(--tall);

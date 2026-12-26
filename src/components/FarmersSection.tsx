@@ -22,10 +22,11 @@ export default function FarmersSection() {
           src={farmersFilm.src}
           mobileSrc={farmersFilm.mobileSrc}
         />
-        {/* A light shade only behind the headline, so the film stays bright. */}
+        {/* A light shade only behind the headline, so the film stays bright. Not bg-radial: its way of mixing
+            colours holds Chrome up for a moment when it is first drawn. */}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-radial from-black/45 to-transparent to-70%"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(rgb(0_0_0/0.45),transparent_70%)]"
         />
         <h2
           id="farmers-title"

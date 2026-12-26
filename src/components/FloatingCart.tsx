@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { openCart, useCart } from "@/data/cart";
+import { cartPlace } from "@/data/cartLift";
 import BackgroundVideo from "./BackgroundVideo";
 import { ArrowRightIcon } from "./icons";
 
@@ -23,7 +24,10 @@ export default function FloatingCart() {
       </p>
 
       {count > 0 && (
-        <div className="floating-cart-place pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+        <div
+          ref={cartPlace}
+          className="floating-cart-place pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex justify-center px-4"
+        >
           <button
             type="button"
             aria-haspopup="dialog"
@@ -31,7 +35,7 @@ export default function FloatingCart() {
             onClick={openCart}
             className="floating-cart group pointer-events-auto relative isolate flex h-13 min-w-[205px] cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-forest bg-[url(/images/cart-farmers.webp)] bg-cover bg-center p-1.5 text-left text-white shadow-[0_10px_32px_rgb(27_46_33/0.5)] ring-2 ring-white/70 sm:h-16 sm:min-w-[260px] sm:gap-3.5 sm:p-2"
           >
-            <BackgroundVideo src="/videos/cart-farmers.mp4" />
+            <BackgroundVideo small src="/videos/cart-farmers.mp4" />
             {/* Keeps the white text readable over the bright snow. */}
             <span
               aria-hidden

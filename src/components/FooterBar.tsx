@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { liftCart } from "@/data/cartLift";
 
 /**
  * Last line of the page. While it is on screen the floating cart button moves up to just above it, so
@@ -13,16 +14,13 @@ export default function FooterBar({ children }: { children: ReactNode }) {
     const bar = ref.current;
     if (!bar) return;
 
-    const root = document.documentElement;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting)
-        root.style.setProperty("--cart-lift", `${10 - bar.offsetHeight}px`);
-      else root.style.removeProperty("--cart-lift");
+      liftCart(entry.isIntersecting ? 10 - entry.boundingClientRect.height : 0);
     });
     observer.observe(bar);
     return () => {
       observer.disconnect();
-      root.style.removeProperty("--cart-lift");
+      liftCart(0);
     };
   }, []);
 

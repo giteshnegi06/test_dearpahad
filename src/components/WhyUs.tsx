@@ -33,7 +33,7 @@ export default function WhyUs() {
   return (
     <section
       aria-labelledby="why-us-title"
-      className="lazy-section relative isolate overflow-hidden [--tall:430px] sm:[--tall:650px] lg:[--tall:820px]"
+      className="lazy-section relative isolate overflow-hidden [--tall:calc(210px+34vw)] sm:[--tall:calc(400px+16vw)] xl:[--tall:calc(700px+8vw)]"
     >
       <Image
         src="/images/why-us/landscape.webp"

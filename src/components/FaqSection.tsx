@@ -7,7 +7,7 @@ export default function FaqSection() {
     <section
       aria-labelledby="faq-title"
       // The film above reaches over the top of this section.
-      className="lazy-section bg-oat [--tall:860px] lg:[--tall:670px]"
+      className="bg-oat"
     >
       <div className="page-container grid gap-x-16 gap-y-8 pt-[calc(40px+var(--ridge))] pb-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:pt-[calc(64px+var(--ridge))] lg:pb-20 xl:gap-x-24">
         <div className="flex flex-col items-start gap-5 lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start">
