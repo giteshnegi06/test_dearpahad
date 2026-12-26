@@ -27,6 +27,17 @@ const { props: tallPhoto } = getImageProps({
 });
 
 /**
+ * The browser would find the clouds only after the styles. This way they come together with the photo
+ * (about 20 KB each). Phones show two layers, see globals.css.
+ */
+const clouds = [
+  { name: "front" },
+  { name: "mid" },
+  { name: "near", media: "(min-width: 48rem)" },
+  { name: "far", media: "(min-width: 48rem)" },
+];
+
+/**
  * Pinned video hero with clouds that rise over it on scroll.
  *
  * The stage stays in place while the cloud bank below it scrolls up and covers
@@ -35,25 +46,10 @@ const { props: tallPhoto } = getImageProps({
  */
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const photoRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   /** The clouds have risen far enough to cover the packs. */
   const [covered, setCovered] = useState(false);
   const ring = usePackRing(covered);
-
-  // The clouds are large and wait for the photo behind them, which would otherwise load slower.
-  useEffect(() => {
-    const photo = photoRef.current;
-    const showClouds = () =>
-      sectionRef.current?.setAttribute("data-clouds", "");
-    if (!photo || photo.complete) return showClouds();
-    photo.addEventListener("load", showClouds);
-    photo.addEventListener("error", showClouds);
-    return () => {
-      photo.removeEventListener("load", showClouds);
-      photo.removeEventListener("error", showClouds);
-    };
-  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -129,6 +125,17 @@ export default function Hero() {
       data-hide-scrollbar
       className="hero-scene relative overflow-x-clip"
     >
+      {clouds.map(({ name, media }) => (
+        <link
+          key={name}
+          rel="preload"
+          as="image"
+          type="image/avif"
+          href={`/images/clouds/${name}.avif`}
+          media={media}
+          fetchPriority="high"
+        />
+      ))}
       {/* The hero shows no headline, so this names the page for search engines and screen readers. */}
       <h1 className="sr-only">Pure Himalayan Treasures for Daily Wellness</h1>
       {/* No background colour here: Safari on iPhones paints its bar with the colour of a pinned box. */}
@@ -144,7 +151,6 @@ export default function Hero() {
             {/* The main summit is left of the centre, so narrow crops follow it. */}
             <img
               {...widePhoto}
-              ref={photoRef}
               alt=""
               className="absolute inset-0 size-full object-cover object-[27%_25%]"
             />

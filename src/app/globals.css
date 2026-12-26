@@ -1065,20 +1065,8 @@ img[data-broken] {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% + var(--cloud-w));
-  opacity: 0;
+  background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
   animation: cloud-drift var(--time) linear infinite;
-
-  /* Set by Hero.tsx once the photo of the mountains is there. */
-  [data-clouds] & {
-    background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
-    opacity: 1;
-    transition: opacity 0.8s;
-  }
-
-  @media (scripting: none) {
-    background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
-    opacity: 1;
-  }
 }
 
 /* Runs beside the page's own work, so the clouds never fall behind the finger or the mouse wheel. */
@@ -1181,6 +1169,42 @@ img[data-broken] {
 @keyframes cloud-drift {
   to {
     transform: translate3d(calc(var(--cloud-w) * -1), 0, 0);
+  }
+}
+
+/* Phones: Safari dropped the clouds for a moment while scrolling, all at once. There each layer was as wide
+   as a whole tile, about 5000 real pixels, inside a cut-out box and tied to the scrolling. Here two small
+   layers simply move with the page, and drift a little to and fro instead of all the way round.
+   The second condition is a phone held sideways. */
+@media (width < 48rem), (hover: none) and (height < 32rem) {
+  .cloud-bank {
+    clip-path: none;
+  }
+
+  .cloud {
+    transform: none;
+    animation: none;
+  }
+
+  .cloud i {
+    --drift: 180px;
+    width: calc(100% + var(--drift));
+    animation: cloud-sway calc(var(--time) * 0.2) ease-in-out infinite alternate;
+  }
+
+  .cloud-mid i {
+    animation-direction: alternate-reverse;
+  }
+
+  .cloud-far,
+  .cloud-near {
+    display: none;
+  }
+}
+
+@keyframes cloud-sway {
+  to {
+    transform: translate3d(calc(var(--drift) * -1), 0, 0);
   }
 }
 
@@ -1376,6 +1400,9 @@ img[data-broken] {
   width: var(--name-w);
   max-width: none;
   height: auto;
+  /* 145% is far enough down to be hidden even behind the lowest point of the ridge. */
+  translate: 0 calc(var(--name-down, 0) * 145%);
+  will-change: translate;
 }
 
 .footer-ridge {
@@ -1385,9 +1412,11 @@ img[data-broken] {
   width: calc(var(--u) * 1920);
   max-width: none;
   height: auto;
+  translate: 0 calc(var(--ridge-down, 0) * 5%);
+  will-change: translate;
 }
 
-/* Footer entrance: the texts fade in, the ridge settles and the name rises from behind it. Going back
+/* Footer entrance: the texts fade in. The name and the ridge are moved by FooterScene.tsx. Going back
    to "waiting" happens off screen, so only "shown" has transitions. */
 @media (prefers-reduced-motion: no-preference) {
   .footer-content > * {
@@ -1404,27 +1433,6 @@ img[data-broken] {
 
     [data-reveal="shown"] > &:nth-child(2) {
       transition-delay: 0.4s;
-    }
-  }
-
-  .footer-ridge {
-    [data-reveal="waiting"] > & {
-      translate: 0 5%;
-    }
-
-    [data-reveal="shown"] > & {
-      transition: translate 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-    }
-  }
-
-  .footer-name {
-    /* Far enough down to be hidden even behind the lowest point of the ridge. */
-    [data-reveal="waiting"] > & {
-      translate: 0 145%;
-    }
-
-    [data-reveal="shown"] > & {
-      transition: translate 1.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.7s;
     }
   }
 }

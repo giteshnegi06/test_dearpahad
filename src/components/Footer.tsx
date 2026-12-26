@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import FooterBar from "./FooterBar";
 import { BankIcon, CashIcon, InstagramIcon, ThreadsIcon } from "./icons";
+import FooterScene from "./FooterScene";
 import RevealOnScroll from "./RevealOnScroll";
 
 const linkGroups = [
@@ -128,7 +129,7 @@ export default function Footer() {
       </RevealOnScroll>
 
       {/* The name rises from behind the ridge, see globals.css. */}
-      <RevealOnScroll className="footer-scene" amount={0.3}>
+      <FooterScene>
         <Image
           src="/images/logo-primary-hd.svg"
           alt="dearpahad"
@@ -144,7 +145,7 @@ export default function Footer() {
           sizes="(max-width: 1024px) 180vw, 100vw"
           className="footer-ridge"
         />
-      </RevealOnScroll>
+      </FooterScene>
 
       {/* The bar lies over the drawing, which shows through a little. */}
       <FooterBar>

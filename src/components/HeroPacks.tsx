@@ -215,8 +215,8 @@ export function HeroPacks({ ring }: { ring: PackRing }) {
                 width={600}
                 height={900}
                 loading="eager"
-                // The mountains and the first pack come first.
-                fetchPriority={startsInMiddle ? "auto" : "low"}
+                // The mountains, the clouds and the first pack come first.
+                fetchPriority={startsInMiddle ? "high" : "low"}
                 sizes="(max-width: 768px) 45vw, 380px"
                 draggable={false}
                 className="h-full w-auto max-w-none shrink-0"

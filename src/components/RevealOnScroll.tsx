@@ -4,8 +4,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 type RevealOnScrollProps = {
   className: string;
-  /** Share of the block that must be on screen before it is shown. */
-  amount?: number;
   children: ReactNode;
 };
 
@@ -16,7 +14,6 @@ type RevealOnScrollProps = {
  */
 export default function RevealOnScroll({
   className,
-  amount = 0,
   children,
 }: RevealOnScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -25,17 +22,12 @@ export default function RevealOnScroll({
     const block = ref.current;
     if (!block) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) block.dataset.reveal = "waiting";
-        else if (entry.intersectionRatio >= amount)
-          block.dataset.reveal = "shown";
-      },
-      { threshold: [0, amount] },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      block.dataset.reveal = entry.isIntersecting ? "shown" : "waiting";
+    });
     observer.observe(block);
     return () => observer.disconnect();
-  }, [amount]);
+  }, []);
 
   return (
     <div ref={ref} className={className}>
