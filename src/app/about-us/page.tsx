@@ -41,18 +41,18 @@ export default function AboutPage() {
       <main>
         <section className="relative isolate flex min-h-[max(min(520px,100svh),44vw)] items-end bg-forest text-white">
           <Image
-            src="/images/about/peaks.webp"
-            alt="Snow-covered Himalayan peaks under a deep blue sky"
+            src="/images/about/valley.webp"
+            alt="Stone houses and orchards on a hillside, with snow-covered Himalayan peaks behind"
             fill
             loading="eager"
             fetchPriority="high"
-            // On phones the picture is cropped to the section's height.
-            sizes="(max-width: 1040px) 1040px, 100vw"
-            className="-z-10 object-cover"
+            // On phones the picture is cropped to the section's height, around the houses and the highest peak.
+            sizes="(max-width: 1160px) 1160px, 100vw"
+            className="-z-10 object-cover object-[86%_50%]"
           />
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-t from-forest via-forest/35 to-forest/30"
+            className="absolute inset-0 -z-10 bg-linear-to-t from-forest via-forest/20 to-forest/25"
           />
           <div className="page-container flex flex-col gap-4 pt-32 pb-14 sm:pt-40 lg:pb-20">
             <h1 className="font-serif text-[clamp(50px,16.4vw,64px)] leading-none font-semibold sm:text-[96px] lg:text-[128px]">

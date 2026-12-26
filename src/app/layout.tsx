@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope, Poppins } from "next/font/google";
 import CartDrawer from "@/components/CartDrawer";
 import FloatingCart from "@/components/FloatingCart";
+import LoginPopup from "@/components/LoginPopup";
 import ScrollBar from "@/components/ScrollBar";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
@@ -33,15 +34,16 @@ export const metadata: Metadata = {
 };
 
 /**
- * Some browser extensions (custom cursors, for example) write a data-cur attribute on the page before
- * React starts, and the dev overlay then reports a hydration error that is not ours. This removes the
- * attribute again until React has taken over the page. Visitors never see that overlay, so the script
- * is left out of the real site.
+ * Some browser extensions write attributes on the page before React starts: data-cur comes from custom
+ * cursors, bis_skin_checked from virus scanners. The dev overlay then reports a hydration error that is
+ * not ours. This removes the attributes again until React has taken over the page. Visitors never see
+ * that overlay, so the script is left out of the real site.
  */
-const ignoreCursorExtension = `(() => {
-  const clean = () => document.querySelectorAll("[data-cur]").forEach((e) => e.removeAttribute("data-cur"));
+const ignoreExtensions = `(() => {
+  const names = ["data-cur", "bis_skin_checked"];
+  const clean = () => names.forEach((name) => document.querySelectorAll("[" + name + "]").forEach((e) => e.removeAttribute(name)));
   const observer = new MutationObserver(clean);
-  observer.observe(document, { subtree: true, childList: true, attributeFilter: ["data-cur"] });
+  observer.observe(document, { subtree: true, childList: true, attributeFilter: names });
   addEventListener("load", () => setTimeout(() => observer.disconnect(), 3000));
 })()`;
 
@@ -56,11 +58,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="font-sans" suppressHydrationWarning>
         {process.env.NODE_ENV === "development" && (
-          <script dangerouslySetInnerHTML={{ __html: ignoreCursorExtension }} />
+          <script dangerouslySetInnerHTML={{ __html: ignoreExtensions }} />
         )}
         {children}
         <FloatingCart />
         <CartDrawer />
+        <LoginPopup />
         <ScrollBar />
         <SmoothScroll />
       </body>

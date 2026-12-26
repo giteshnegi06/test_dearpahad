@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import AccountLink from "./AccountLink";
 import CartButton from "./CartButton";
 import HeaderShell from "./HeaderShell";
-import { HeartIcon } from "./icons";
+import { HeartIcon, UserIcon } from "./icons";
 import MobileMenu from "./MobileMenu";
 import SearchField from "./SearchField";
 
@@ -24,6 +25,7 @@ export default function Navbar({ overlay = false }: NavbarProps) {
     <HeaderShell overlay={overlay}>
       {/* Equal 1fr side columns keep the logo on the true center line. */}
       <div className="page-container group/bar grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[84px]">
+        {/* Phones have no room for the account icon, so it is a line of their menu. */}
         <MobileMenu links={navLinks} />
 
         <nav
@@ -68,6 +70,12 @@ export default function Navbar({ overlay = false }: NavbarProps) {
         {/* The negative margin lines the last icon, not its tap area, up with the page edge. */}
         <div className="-mr-[7px] flex items-center justify-end md:-mr-[11px] md:gap-1">
           <SearchField className={iconLink} />
+          <AccountLink
+            aria-label="My account"
+            className={`${iconLink} max-md:hidden`}
+          >
+            <UserIcon />
+          </AccountLink>
           <Link href="/wishlist" aria-label="Wishlist" className={iconLink}>
             <HeartIcon />
           </Link>

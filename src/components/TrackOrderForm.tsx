@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { mobileNumber } from "@/data/mobile";
 
 type Result = "order" | "phone" | "ready" | null;
 
@@ -18,10 +19,8 @@ export default function TrackOrderForm() {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         const order = String(data.get("order")).trim();
-        // Indian mobile number, with or without +91 or 0 in front.
-        const phone = String(data.get("phone")).replace(/[\s-]/g, "");
         if (!order) setResult("order");
-        else if (!/^(\+?91|0)?[6-9]\d{9}$/.test(phone)) setResult("phone");
+        else if (!mobileNumber(String(data.get("phone")))) setResult("phone");
         else setResult("ready");
       }}
       onChange={() => setResult(null)}

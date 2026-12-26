@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import AccountLink from "./AccountLink";
 import { CloseIcon, MenuIcon } from "./icons";
+
+const line =
+  "block py-4 font-serif text-2xl leading-[1.22] font-semibold text-forest";
 
 type MobileMenuProps = {
   links: { label: string; href: string }[];
@@ -58,14 +62,14 @@ export default function MobileMenu({ links }: MobileMenuProps) {
           <ul className="divide-y divide-sand">
             {links.map(({ label, href }) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  className="block py-4 font-serif text-2xl leading-[1.22] font-semibold text-forest"
-                >
+                <Link href={href} className={line}>
                   {label}
                 </Link>
               </li>
             ))}
+            <li>
+              <AccountLink className={line}>My account</AccountLink>
+            </li>
           </ul>
         </nav>
       </div>

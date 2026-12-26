@@ -54,6 +54,39 @@ export function UserIcon() {
   );
 }
 
+export function HomeIcon() {
+  return (
+    <Icon>
+      <path d="M2.8 9L10 2.8L17.2 9M4.6 7.6V16.8H15.4V7.6M8 16.8V11.8H12V16.8" />
+    </Icon>
+  );
+}
+
+export function BoxIcon() {
+  return (
+    <Icon>
+      <path d="M10 2.2L17 5.8V14.2L10 17.8L3 14.2V5.8L10 2.2ZM3 5.8L10 9.4L17 5.8M10 9.4V17.8M6.5 4L13.5 7.6" />
+    </Icon>
+  );
+}
+
+export function PinIcon() {
+  return (
+    <Icon>
+      <path d="M10 17.8C13.4 14.4 15.8 11.4 15.8 8.2C15.8 4.9 13.2 2.2 10 2.2C6.8 2.2 4.2 4.9 4.2 8.2C4.2 11.4 6.6 14.4 10 17.8Z" />
+      <circle cx="10" cy="8.2" r="2.1" />
+    </Icon>
+  );
+}
+
+export function LogOutIcon() {
+  return (
+    <Icon>
+      <path d="M8 2.8H4.4C3.7 2.8 3.2 3.3 3.2 4V16C3.2 16.7 3.7 17.2 4.4 17.2H8M8 10H17.2M13.6 6.2L17.2 10L13.6 13.8" />
+    </Icon>
+  );
+}
+
 export function MenuIcon() {
   return (
     <Icon>

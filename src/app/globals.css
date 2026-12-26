@@ -135,7 +135,7 @@ body {
 
   /* From here the field fits between the logo (182px, on the centre line) and the icon. */
   @media (width >= 64rem) {
-    width: min(50vw - var(--gutter) - 91px - 112px, 420px);
+    width: min(50vw - var(--gutter) - 91px - 160px, 420px);
   }
 
   > input {
@@ -205,6 +205,104 @@ body {
     rotate: 0deg;
     scale: 0.85;
   }
+}
+
+/* Each step of the login comes in softly. */
+.login-step {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.3s,
+      translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @starting-style {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+/* Account menu: the golden peak of the cart panel. On phones and tablets it stands to the right of the
+   name; on wide screens the name is above it and the page links come out of its clouds. */
+.account-sky {
+  background:
+    linear-gradient(90deg, rgb(40 44 48 / 0.85) 20%, transparent 70%) 0 0 / 100%
+      8rem no-repeat,
+    url("/images/cart/golden-peak-v2.webp") 8% -96px / max(600px, 125%) auto
+      no-repeat,
+    var(--color-ivory);
+
+  > :last-child {
+    position: relative;
+    background: var(--color-ivory);
+  }
+
+  @media (width >= 40rem) {
+    background-position:
+      0 0,
+      25% 33%,
+      0 0;
+    background-size:
+      100% 10rem,
+      max(600px, 110%) auto,
+      auto;
+  }
+
+  @media (width >= 64rem) {
+    background:
+      url("/images/cart/golden-peak-v2.webp") 50% 78px / 420px auto no-repeat,
+      linear-gradient(#434549 60%, transparent 85%) 0 0 / 100% 364px no-repeat,
+      var(--color-ivory);
+
+    > :last-child {
+      background: none;
+    }
+  }
+}
+
+/* Drawn ridge along the bottom of the account's cards. */
+.account-stat {
+  background-image:
+    linear-gradient(var(--color-ivory) 48%, rgb(255 250 240 / 0.35) 80%),
+    url("/images/footer/ridge.webp");
+  background-repeat: no-repeat;
+  background-position-y: 100%;
+  background-size:
+    100% 100%,
+    310% auto;
+}
+
+.account-empty {
+  background-image:
+    linear-gradient(var(--color-ivory) 44%, rgb(255 250 240 / 0.3) 75%),
+    url("/images/footer/ridge.webp");
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size:
+    100% 100%,
+    max(560px, 100%) auto;
+}
+
+/* Line from each delivery step to the next one: downwards on phones, else to the right. */
+.order-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: -18px;
+  left: 17px;
+  width: 2px;
+  background: var(--color-taupe);
+
+  @media (width >= 40rem) {
+    top: 19px;
+    bottom: auto;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+  }
+}
+
+.order-step[data-done]:has(+ [data-done])::after {
+  background: var(--color-forest);
 }
 
 /* Messages of the top bar. Each one glides in from the right, rests in the middle and glides out to the
@@ -566,7 +664,8 @@ body {
     }
 
     &::picker(select) {
-      min-width: 96px;
+      min-width: max(96px, anchor-size(width));
+      max-height: 320px;
       margin-block: 6px;
       padding: 6px;
       border: 1px solid var(--color-sand);
@@ -762,7 +861,7 @@ body:has(.floating-cart) .hero-pack-info {
 }
 
 /* Cart panel and shop filter: slide in from the right and from below, over a dimmed page that does not scroll. */
-html:has(.cart-drawer[open], .filter-sheet[open]) {
+html:has(.cart-drawer[open], .filter-sheet[open], .login-popup[open]) {
   overflow: hidden;
 }
 
@@ -774,10 +873,13 @@ html:has(.cart-drawer[open], .filter-sheet[open]) {
 }
 
 .cart-drawer,
-.filter-sheet {
+.filter-sheet,
+.login-popup {
   --away: 100% 0;
   translate: var(--away);
   transition:
+    opacity 0.35s,
+    scale 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
     translate 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
     display 0.35s allow-discrete,
     overlay 0.35s allow-discrete;
@@ -814,12 +916,33 @@ html:has(.cart-drawer[open], .filter-sheet[open]) {
   --away: 0 100%;
 }
 
+/* A card in the middle: it rises a little while it fades in. */
+.login-popup {
+  --away: 0 24px;
+  opacity: 0;
+  scale: 0.97;
+
+  &[open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faq-item::details-content,
   .cart-drawer,
   .cart-drawer::backdrop,
   .filter-sheet,
-  .filter-sheet::backdrop {
+  .filter-sheet::backdrop,
+  .login-popup,
+  .login-popup::backdrop {
     transition: none;
   }
 
