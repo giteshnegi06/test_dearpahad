@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { farmersFilm } from "@/data/farmers";
-import FarmersVideo from "./FarmersVideo";
+import BackgroundVideo from "./BackgroundVideo";
 
 export default function FarmersSection() {
   return (
@@ -18,7 +18,10 @@ export default function FarmersSection() {
           sizes="(max-width: 640px) 950px, 100vw"
           className="-z-10 object-cover"
         />
-        <FarmersVideo src={farmersFilm.src} mobileSrc={farmersFilm.mobileSrc} />
+        <BackgroundVideo
+          src={farmersFilm.src}
+          mobileSrc={farmersFilm.mobileSrc}
+        />
         {/* A light shade only behind the headline, so the film stays bright. */}
         <div
           aria-hidden

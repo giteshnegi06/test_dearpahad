@@ -10,6 +10,9 @@
   --color-umber: #635248;
   --color-clay: #a96b49;
   --color-ivory: #fffaf0;
+  --color-linen: #f8f4eb;
+  --color-moss: #3d4f2e;
+  --color-rust: #904c2f;
 }
 
 @theme inline {
@@ -239,9 +242,223 @@ body {
   height: auto;
 }
 
+/* Pack size menu on the product cards. Browsers that can style the opened list show it in the site's
+   colours; the others keep their own list. */
+.size-select option {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+@supports (appearance: base-select) {
+  .size-select,
+  .size-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .size-select {
+    align-items: center;
+
+    &::picker-icon {
+      display: none;
+    }
+
+    &::picker(select) {
+      min-width: 96px;
+      margin-block: 6px;
+      padding: 5px;
+      border: 1px solid var(--color-taupe);
+      border-radius: 12px;
+      background: var(--color-ivory);
+      box-shadow: 0 12px 32px rgb(43 30 23 / 0.18);
+      /* Lines the list up with the button's right edge. */
+      position-area: block-end span-inline-start;
+    }
+
+    option {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        background: var(--color-oat);
+      }
+
+      &:checked {
+        background: var(--color-forest);
+        color: #fff;
+      }
+
+      &::checkmark {
+        display: none;
+      }
+    }
+  }
+}
+
+/* Large brand name behind the mountains at the end of every page. All sizes are in --u, one pixel of
+   the 1920px wide drawing, so peaks and letters keep their places at any screen width. The valley
+   lies under the p: a peak there would hide its tail and turn it into an o. */
+.footer-scene {
+  --name-w: 90vw;
+  --name-left: calc((100vw - var(--name-w)) / 2);
+  --u: calc(var(--name-w) / 900);
+  position: relative;
+  height: calc(var(--u) * 600);
+  overflow: hidden;
+
+  @media (width >= 48rem) {
+    --name-w: 70vw;
+  }
+
+  /* From here the drawing is exactly as wide as the screen. The name moves a little to the left, so
+     that the high peak does not cover its dot. */
+  @media (width >= 64rem) {
+    --name-w: 46.875vw;
+    --name-left: calc((100vw - var(--name-w)) / 2 - var(--u) * 25);
+  }
+}
+
+.footer-name {
+  position: absolute;
+  bottom: calc(var(--u) * 345);
+  left: var(--name-left);
+  width: var(--name-w);
+  max-width: none;
+  height: auto;
+}
+
+.footer-ridge {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--name-left) - var(--u) * 485);
+  width: calc(var(--u) * 1920);
+  max-width: none;
+  height: auto;
+}
+
+/* Footer entrance: the texts fade in, the ridge settles and the name rises from behind it. Going back
+   to "waiting" happens off screen, so only "shown" has transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  .footer-content > * {
+    [data-reveal="waiting"] > & {
+      opacity: 0;
+      translate: 0 24px;
+    }
+
+    [data-reveal="shown"] > & {
+      transition:
+        opacity 0.9s ease-out 0.25s,
+        translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    [data-reveal="shown"] > &:nth-child(2) {
+      transition-delay: 0.4s;
+    }
+  }
+
+  .footer-ridge {
+    [data-reveal="waiting"] > & {
+      translate: 0 5%;
+    }
+
+    [data-reveal="shown"] > & {
+      transition: translate 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+  }
+
+  .footer-name {
+    /* Far enough down to be hidden even behind the lowest point of the ridge. */
+    [data-reveal="waiting"] > & {
+      translate: 0 145%;
+    }
+
+    [data-reveal="shown"] > & {
+      transition: translate 1.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.7s;
+    }
+  }
+}
+
+/* Floating cart button. */
+.floating-cart {
+  animation: cart-rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+
+.cart-pop {
+  animation: cart-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+}
+
+@keyframes cart-rise {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+
+@keyframes cart-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* On small screens the payment logos would lie under the button, so the footer gets room for it. */
+@media (width < 64rem) {
+  body:has(.floating-cart) .footer-end {
+    padding-bottom: 88px;
+  }
+}
+
+/* Cart panel: slides in from the right, over a dimmed page that does not scroll. */
+html:has(.cart-drawer[open]) {
+  overflow: hidden;
+}
+
+.cart-drawer {
+  translate: 100% 0;
+  transition:
+    translate 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
+    display 0.35s allow-discrete,
+    overlay 0.35s allow-discrete;
+
+  &::backdrop {
+    background: rgb(27 46 33 / 0.55);
+    opacity: 0;
+    transition:
+      opacity 0.35s,
+      display 0.35s allow-discrete,
+      overlay 0.35s allow-discrete;
+  }
+
+  &[open] {
+    translate: 0 0;
+
+    &::backdrop {
+      opacity: 1;
+    }
+  }
+
+  @starting-style {
+    &[open] {
+      translate: 100% 0;
+
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .faq-item::details-content {
+  .faq-item::details-content,
+  .cart-drawer,
+  .cart-drawer::backdrop {
     transition: none;
+  }
+
+  .floating-cart,
+  .cart-pop {
+    animation: none;
   }
 
   .cloud i {

@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import CartButton from "./CartButton";
 import HeaderShell from "./HeaderShell";
-import { CartIcon, HeartIcon, SearchIcon } from "./icons";
+import { HeartIcon, SearchIcon } from "./icons";
 import MobileMenu from "./MobileMenu";
 
 const navLinks = [
@@ -13,15 +14,11 @@ const iconLink =
   "flex h-11 w-9 items-center justify-center rounded-full transition-colors hover:bg-forest/8 md:w-11 clear:hover:bg-white/15";
 
 type NavbarProps = {
-  cartCount?: number;
   /** For pages that open with a full-width picture: the bar is see-through at the top. */
   overlay?: boolean;
 };
 
-export default function Navbar({
-  cartCount = 0,
-  overlay = false,
-}: NavbarProps) {
+export default function Navbar({ overlay = false }: NavbarProps) {
   return (
     <HeaderShell overlay={overlay}>
       {/* Equal 1fr side columns keep the logo on the true center line. */}
@@ -43,23 +40,24 @@ export default function Navbar({
           ))}
         </nav>
 
-        {/* The cream logo lies over the green one and fades in while the bar is see-through. */}
+        {/* The cream logo lies over the green one and fades in while the bar is see-through. Both sizes
+            are whole pixels in the logo's own shape, 131 x 36 and 182 x 50, which keeps its edges sharp. */}
         <Link href="/" className="relative">
           <Image
-            src="/images/logo.svg"
+            src="/images/logo-primary-hd.svg"
             alt="Dear Pahad home"
             width={1347}
             height={370}
             loading="eager"
-            className="h-auto w-[124px] transition-opacity duration-300 md:w-[152px] clear:opacity-0"
+            className="h-9 w-[131px] transition-opacity duration-300 md:h-[50px] md:w-[182px] clear:opacity-0"
           />
           <Image
-            src="/images/logo-light.svg"
+            src="/images/logo-reversed-hd.svg"
             alt=""
             width={1347}
             height={370}
             loading="eager"
-            className="absolute inset-0 h-auto w-full opacity-0 transition-opacity duration-300 clear:opacity-100"
+            className="absolute inset-0 size-full opacity-0 transition-opacity duration-300 clear:opacity-100"
           />
         </Link>
 
@@ -71,16 +69,7 @@ export default function Navbar({
           <Link href="/wishlist" aria-label="Wishlist" className={iconLink}>
             <HeartIcon />
           </Link>
-          <Link
-            href="/cart"
-            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-            className={`relative ${iconLink}`}
-          >
-            <CartIcon />
-            <span className="absolute top-0.5 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-forest px-1 text-[10px] leading-none font-bold text-white ring-2 ring-cream transition-colors md:right-0 clear:bg-white clear:text-forest clear:ring-transparent">
-              {cartCount > 99 ? "99+" : cartCount}
-            </span>
-          </Link>
+          <CartButton className={iconLink} />
         </div>
       </div>
     </HeaderShell>

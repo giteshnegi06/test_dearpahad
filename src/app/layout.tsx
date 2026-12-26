@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope, Poppins } from "next/font/google";
+import CartDrawer from "@/components/CartDrawer";
+import FloatingCart from "@/components/FloatingCart";
 import ScrollBar from "@/components/ScrollBar";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -18,7 +21,7 @@ const cormorant = Cormorant_Garamond({
 // Used only for product prices, which sit below the fold.
 const poppins = Poppins({
   variable: "--font-poppins",
-  weight: ["400", "700"],
+  weight: ["400", "500"],
   subsets: ["latin", "latin-ext"],
   preload: false,
 });
@@ -29,16 +32,37 @@ export const metadata: Metadata = {
     "Bringing the untouched purity, ancient traditions, and nourishing ingredients of the high Himalayas straight to your kitchen.",
 };
 
+/**
+ * Some browser extensions (custom cursors, for example) write a data-cur attribute on the page before
+ * React starts, and the dev overlay then reports a hydration error that is not ours. This removes the
+ * attribute again until React has taken over the page. Visitors never see that overlay, so the script
+ * is left out of the real site.
+ */
+const ignoreCursorExtension = `(() => {
+  const clean = () => document.querySelectorAll("[data-cur]").forEach((e) => e.removeAttribute("data-cur"));
+  const observer = new MutationObserver(clean);
+  observer.observe(document, { subtree: true, childList: true, attributeFilter: ["data-cur"] });
+  addEventListener("load", () => setTimeout(() => observer.disconnect(), 3000));
+})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Browser extensions add classes and attributes to <html> and <body> before React loads. This
+      // ignores the differences on these two elements only.
+      suppressHydrationWarning
       className={`${manrope.variable} ${cormorant.variable} ${poppins.variable} antialiased`}
     >
-      {/* Browser extensions add attributes to <body> before React loads. This ignores only those. */}
       <body className="font-sans" suppressHydrationWarning>
+        {process.env.NODE_ENV === "development" && (
+          <script dangerouslySetInnerHTML={{ __html: ignoreCursorExtension }} />
+        )}
         {children}
+        <FloatingCart />
+        <CartDrawer />
         <ScrollBar />
+        <SmoothScroll />
       </body>
     </html>
   );

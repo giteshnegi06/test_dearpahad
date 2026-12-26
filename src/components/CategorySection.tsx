@@ -34,7 +34,7 @@ export default function CategorySection() {
           </p>
         </div>
         <Link
-          href="/collection"
+          href="/shop"
           className="rounded-full border border-taupe px-[22px] py-[15px] text-xs leading-[1.22] font-bold tracking-[1.2px] whitespace-nowrap text-forest uppercase transition-colors hover:border-forest hover:bg-forest hover:text-white"
         >
           View all collections
@@ -47,7 +47,7 @@ export default function CategorySection() {
         {categories.map(({ name, slug, ...placement }) => (
           <li key={slug}>
             <Link
-              href={`/collection/${slug}`}
+              href={`/shop?category=${slug}`}
               className="group flex flex-col items-center gap-2.5"
             >
               <span className="relative block aspect-square w-full max-w-[88px] sm:max-w-[120px] overflow-hidden rounded-full border border-taupe bg-[#e8e0d0]">

@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import HelpPage, { HelpSection } from "@/components/HelpPage";
+import TrackOrderForm from "@/components/TrackOrderForm";
+import { policy } from "@/data/policies";
+
+export const metadata: Metadata = {
+  title: "Track Order | Dear Pahad",
+  description:
+    "Follow your dearpahad order from our shelf to your door, and see what each step means.",
+};
+
+const steps = [
+  {
+    title: "Order confirmed",
+    text: "We have your order and send you its number.",
+  },
+  {
+    title: "Packed",
+    text: `Your parcel is ready for the courier. This takes up to ${policy.dispatchDays} working days.`,
+  },
+  {
+    title: "On the way",
+    text: `The courier has it. Most places take ${policy.deliveryDays} working days from here.`,
+  },
+  {
+    title: "Out for delivery",
+    text: "It arrives today. Please keep your phone on, as the courier may call.",
+  },
+  { title: "Delivered", text: "A little piece of the mountains is yours." },
+];
+
+export default function TrackOrderPage() {
+  return (
+    <HelpPage
+      href="/track-order"
+      intro="Enter your order number and mobile number to see where your parcel is."
+    >
+      <TrackOrderForm />
+
+      <HelpSection title="What each step means">
+        <ol className="mt-2 flex flex-col">
+          {steps.map(({ title, text }) => (
+            <li
+              key={title}
+              className="relative border-l border-taupe pb-6 pl-7! before:absolute before:top-1.5 before:-left-[7px] before:size-[13px] before:rounded-full before:border-2 before:border-forest before:bg-cream last:border-transparent last:pb-0 last:before:bg-forest"
+            >
+              <strong className="block text-ink">{title}</strong>
+              {text}
+            </li>
+          ))}
+        </ol>
+      </HelpSection>
+
+      <HelpSection title="The status has not changed for days">
+        <p>
+          Couriers do not scan a parcel at every stop, so a day or two of
+          silence is normal. If your parcel is later than the times in{" "}
+          <Link href="/shipping">Shipping &amp; Delivery</Link>, contact us with
+          your order number and we will ask the courier.
+        </p>
+      </HelpSection>
+
+      <HelpSection title="You cannot find your order number">
+        <p>
+          It is in the confirmation message we send right after you order. If
+          the message did not arrive, contact us with the mobile number you
+          ordered with.
+        </p>
+      </HelpSection>
+    </HelpPage>
+  );
+}

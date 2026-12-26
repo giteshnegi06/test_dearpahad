@@ -1,5 +1,6 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import { type PointerEvent, useEffect, useRef } from "react";
 
 const MIN_HEIGHT = 40;
@@ -27,13 +28,13 @@ function measure() {
  */
 export default function ScrollBar() {
   const thumbRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
   const drag = useRef<{ pointerY: number; scrollY: number } | null>(null);
 
   useEffect(() => {
     const thumb = thumbRef.current;
     if (!thumb) return;
 
-    const cover = document.querySelector("[data-hide-scrollbar]");
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -41,6 +42,7 @@ export default function ScrollBar() {
       thumb.style.visibility = range > 0 ? "visible" : "hidden";
       thumb.style.height = `${height}px`;
       thumb.style.transform = `translateY(${range > 0 ? (window.scrollY / range) * travel : 0}px)`;
+      const cover = document.querySelector("[data-hide-scrollbar]");
       // The bar appears once the next section has reached the middle of the screen.
       thumb.toggleAttribute(
         "data-covered",
@@ -71,6 +73,8 @@ export default function ScrollBar() {
     // Keeps the drag from selecting text.
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    // Ends a glide from the mouse wheel, which would otherwise pull against the drag.
+    lenis?.scrollTo(window.scrollY, { immediate: true });
     drag.current = { pointerY: event.clientY, scrollY: window.scrollY };
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {

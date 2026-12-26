@@ -3,18 +3,20 @@
 import { useEffect, useRef } from "react";
 
 /** Silent looping background film. It plays only while on screen, and not at all with reduced motion. */
-export default function FarmersVideo({
+export default function BackgroundVideo({
   src,
   mobileSrc,
 }: {
   src: string;
-  mobileSrc: string;
+  /** Lighter version for phones. */
+  mobileSrc?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
 
     const observer = new IntersectionObserver(([entry]) => {
       // Browsers may refuse autoplay, for example in low power mode. The cover picture stays then.
@@ -36,7 +38,9 @@ export default function FarmersVideo({
       suppressHydrationWarning
       className="absolute inset-0 -z-10 size-full object-cover"
     >
-      <source src={mobileSrc} type="video/mp4" media="(max-width: 640px)" />
+      {mobileSrc && (
+        <source src={mobileSrc} type="video/mp4" media="(max-width: 640px)" />
+      )}
       <source src={src} type="video/mp4" />
     </video>
   );

@@ -70,6 +70,32 @@ export function CloseIcon() {
   );
 }
 
+export function TrashIcon() {
+  return (
+    <Icon>
+      <path d="M3 5.2H17M7.5 5.2V3.4C7.5 2.8 8 2.3 8.6 2.3H11.4C12 2.3 12.5 2.8 12.5 3.4V5.2M4.8 5.2L5.6 16.2C5.7 17 6.3 17.6 7.1 17.6H12.9C13.7 17.6 14.3 17 14.4 16.2L15.2 5.2M8.3 8.8V14M11.7 8.8V14" />
+    </Icon>
+  );
+}
+
+export function TruckIcon() {
+  return (
+    <Icon>
+      <path d="M4.2 14.6H2.6C2 14.6 1.6 14.2 1.6 13.6V5.4C1.6 4.8 2 4.4 2.6 4.4H11C11.6 4.4 12 4.8 12 5.4V14.6H7.6M12 7.6H15.2L18.4 11V13.6C18.4 14.2 18 14.6 17.4 14.6H16.6M13.2 14.6H12" />
+      <circle cx="5.9" cy="14.9" r="1.7" />
+      <circle cx="14.9" cy="14.9" r="1.7" />
+    </Icon>
+  );
+}
+
+export function ArrowRightIcon() {
+  return (
+    <Icon>
+      <path d="M4 10H16M10.8 4.8L16 10L10.8 15.2" />
+    </Icon>
+  );
+}
+
 /** Small line icons for payment methods that have no brand logo. */
 export function BankIcon() {
   return (

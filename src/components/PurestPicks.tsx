@@ -50,11 +50,12 @@ export default function PurestPicks() {
         </div>
 
         {/* A wrapping row instead of a grid, so an incomplete last row stays centered. */}
-        <ul className="flex w-full flex-wrap justify-center gap-(--gap) [--cols:2] [--gap:12px] sm:[--gap:16px] md:[--cols:3] lg:[--cols:4] xl:[--gap:24px]">
-          {purestPicks.map((product) => (
+        <ul className="flex w-full flex-wrap justify-center gap-(--gap) [--cols:2] [--gap:12px] sm:[--gap:16px] md:[--cols:3] lg:[--cols:4] xl:[--cols:5] xl:[--gap:20px]">
+          {purestPicks.map((product, index) => (
             <li
               key={product.slug}
-              className="w-[calc((100%-(var(--cols)-1)*var(--gap))/var(--cols))]"
+              // Five fill the row on wide screens, so a sixth would sit alone below them.
+              className={`w-[calc((100%-(var(--cols)-1)*var(--gap))/var(--cols))] ${index >= 5 ? "xl:hidden" : ""}`}
             >
               <ProductCard product={product} />
             </li>
