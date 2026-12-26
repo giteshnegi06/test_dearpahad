@@ -62,6 +62,24 @@ export function MenuIcon() {
   );
 }
 
+export function FilterIcon() {
+  return (
+    <Icon>
+      <path d="M2.5 6H8.3M12.7 6H17.5M2.5 14H5.3M9.7 14H17.5" />
+      <circle cx="10.5" cy="6" r="2.2" />
+      <circle cx="7.5" cy="14" r="2.2" />
+    </Icon>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <Icon>
+      <path d="M4 10.5L8.2 14.7L16 5.8" />
+    </Icon>
+  );
+}
+
 export function CloseIcon() {
   return (
     <Icon>

@@ -32,7 +32,7 @@ export default function ProductOverview({ product }: { product: Product }) {
         current={name}
       />
 
-      <div className="grid items-start gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,624fr)_minmax(0,592fr)] xl:gap-x-16">
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-7 md:grid-cols-[minmax(0,624fr)_minmax(0,592fr)] lg:gap-x-10 xl:gap-x-16">
         <ProductGallery product={product} />
 
         <div className="flex flex-col gap-3">
@@ -49,7 +49,7 @@ export default function ProductOverview({ product }: { product: Product }) {
 
           <h1
             id="product-title"
-            className="border-b border-taupe pb-3 font-serif text-[40px] leading-[1.04] font-semibold lining-nums sm:text-[54px] lg:text-[46px] xl:text-[54px]"
+            className="border-b border-taupe pb-3 font-serif text-[40px] leading-[1.04] font-semibold lining-nums sm:text-[54px] md:text-[42px] lg:text-[46px] xl:text-[54px]"
           >
             {name}{" "}
             {localName && (
@@ -85,11 +85,13 @@ export default function ProductOverview({ product }: { product: Product }) {
 
           <p className="text-base leading-[1.58] text-umber">{product.intro}</p>
 
-          <fieldset className="flex flex-col">
+          <fieldset className="flex min-w-0 flex-col">
             <legend className="mb-[7px] text-base leading-[1.22] font-bold text-forest">
               Select Pack
             </legend>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            <div
+              className={`grid gap-2 sm:grid-cols-3 sm:gap-2.5 ${sizes.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}
+            >
               {sizes.map((option) => (
                 <PackOption
                   key={option.label}
@@ -127,7 +129,7 @@ function PackOption({ name, size, checked, onChoose }: PackOptionProps) {
   );
 
   return (
-    <label className="flex cursor-pointer flex-col gap-[7px] rounded-xl border-[1.5px] border-taupe px-[13px] py-[11px] transition-colors hover:border-moss has-checked:border-moss has-checked:bg-linen has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest">
+    <label className="flex cursor-pointer flex-col gap-[7px] rounded-xl border-[1.5px] border-taupe px-2 py-[11px] sm:px-[13px] md:max-lg:px-2 transition-colors hover:border-moss has-checked:border-moss has-checked:bg-linen has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest">
       <input
         type="radio"
         name={name}
@@ -138,7 +140,7 @@ function PackOption({ name, size, checked, onChoose }: PackOptionProps) {
       />
       <span className="flex min-h-5 items-center justify-between">
         {discount > 0 ? (
-          <span className="rounded-[7px] bg-[#e5eadc] px-1.5 py-[3px] text-xs leading-[1.22] font-bold text-forest">
+          <span className="rounded-[7px] bg-[#e5eadc] px-1.5 py-[3px] text-[11px] leading-[1.22] font-bold whitespace-nowrap text-forest sm:text-xs">
             {discount}% off
           </span>
         ) : (
@@ -154,7 +156,7 @@ function PackOption({ name, size, checked, onChoose }: PackOptionProps) {
       </span>
       {discount > 0 && label}
       <span className="flex flex-wrap items-center gap-x-1.5">
-        <span className="text-[19px] leading-[1.22] font-bold">
+        <span className="text-[17px] leading-[1.22] font-bold sm:text-[19px] md:max-lg:text-[17px]">
           {formatPrice(size.price)}
         </span>
         {size.originalPrice && (

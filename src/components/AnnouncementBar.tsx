@@ -1,8 +1,24 @@
+import { TruckIcon } from "./icons";
+
+const messages = [
+  { text: "Free shipping on all orders above ₹1999", icon: <TruckIcon /> },
+  { text: "Directly sourced from the Himalayas" },
+  { text: "A little closer to home" },
+];
+
+/** Top line of every page. The messages pass through one at a time, see globals.css. */
 export default function AnnouncementBar() {
   return (
-    <div className="bg-forest px-5 py-2.5 text-center text-xs leading-4 font-semibold text-balance text-white uppercase">
-      Free shipping on all orders above ₹1999 • Directly sourced from the
-      Himalayas
-    </div>
+    <ul className="announcements grid overflow-hidden bg-forest py-2.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white sm:text-[13px]">
+      {messages.map(({ text, icon }) => (
+        <li
+          key={text}
+          className="flex items-center justify-center gap-2 [grid-area:1/1] [&_svg]:size-4 [&_svg]:shrink-0 sm:[&_svg]:size-[18px] sm:[&_svg]:-my-px"
+        >
+          {icon}
+          {text}
+        </li>
+      ))}
+    </ul>
   );
 }

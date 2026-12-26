@@ -23,13 +23,13 @@ export default function FloatingCart() {
       </p>
 
       {count > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+        <div className="floating-cart-place pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
           <button
             type="button"
             aria-haspopup="dialog"
             aria-label={`View your cart, ${items}`}
             onClick={openCart}
-            className="floating-cart group pointer-events-auto relative isolate flex h-16 min-w-[260px] cursor-pointer items-center gap-3.5 overflow-hidden rounded-full bg-forest bg-[url(/images/cart-farmers.webp)] bg-cover bg-center p-2 text-left text-white shadow-[0_10px_32px_rgb(27_46_33/0.5)] ring-2 ring-white/70"
+            className="floating-cart group pointer-events-auto relative isolate flex h-13 min-w-[205px] cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-forest bg-[url(/images/cart-farmers.webp)] bg-cover bg-center p-1.5 text-left text-white shadow-[0_10px_32px_rgb(27_46_33/0.5)] ring-2 ring-white/70 sm:h-16 sm:min-w-[260px] sm:gap-3.5 sm:p-2"
           >
             <BackgroundVideo src="/videos/cart-farmers.mp4" />
             {/* Keeps the white text readable over the bright snow. */}
@@ -40,21 +40,21 @@ export default function FloatingCart() {
 
             <span className="flex shrink-0 items-center">
               {hidden > 0 && (
-                <span className="flex size-12 items-center justify-center rounded-full border-2 border-white bg-forest text-xs font-bold">
+                <span className="flex size-10 items-center justify-center rounded-full border-2 border-white bg-forest text-xs font-bold sm:size-12">
                   +{hidden}
                 </span>
               )}
               {photos.map((product, index) => (
                 <span
                   key={product.slug}
-                  className={`cart-pop flex size-12 items-center justify-center rounded-full border-2 border-white bg-[#e9ddc5] ${index > 0 || hidden > 0 ? "-ml-[26px]" : ""}`}
+                  className={`cart-pop flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#e9ddc5] sm:size-12 ${index > 0 || hidden > 0 ? "-ml-[22px] sm:-ml-[26px]" : ""}`}
                 >
                   <Image
                     src={product.image}
                     alt=""
                     width={38}
                     height={38}
-                    className="size-[38px] object-contain"
+                    className="size-[31px] object-contain sm:size-[38px]"
                   />
                 </span>
               ))}
@@ -64,16 +64,16 @@ export default function FloatingCart() {
               {/* The key replays the pop each time the number changes. */}
               <span
                 key={count}
-                className="cart-pop origin-left text-[15px] leading-[1.25] font-extrabold"
+                className="cart-pop origin-left text-[13px] leading-[1.25] font-extrabold sm:text-[15px]"
               >
                 {items}
               </span>
-              <span className="text-xs leading-[1.3] font-semibold">
+              <span className="text-[11px] leading-[1.3] font-semibold sm:text-xs">
                 View your cart
               </span>
             </span>
 
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-cream text-forest transition-transform group-hover:translate-x-0.5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-forest sm:size-12 transition-transform group-hover:translate-x-0.5">
               <ArrowRightIcon />
             </span>
           </button>

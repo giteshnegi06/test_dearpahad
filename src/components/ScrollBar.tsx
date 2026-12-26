@@ -35,36 +35,50 @@ export default function ScrollBar() {
     const thumb = thumbRef.current;
     if (!thumb) return;
 
+    // Measuring makes the browser lay out the page, so it happens only when a size changes.
+    let sizes = measure();
+    let showFrom = 0;
+    let stale = true;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const { height, travel, range } = measure();
-      thumb.style.visibility = range > 0 ? "visible" : "hidden";
-      thumb.style.height = `${height}px`;
-      thumb.style.transform = `translateY(${range > 0 ? (window.scrollY / range) * travel : 0}px)`;
-      const cover = document.querySelector("[data-hide-scrollbar]");
-      // The bar appears once the next section has reached the middle of the screen.
-      thumb.toggleAttribute(
-        "data-covered",
-        cover !== null &&
-          cover.getBoundingClientRect().bottom > window.innerHeight / 2,
-      );
+      if (stale) {
+        stale = false;
+        sizes = measure();
+        // The bar appears once the next section has reached the middle of the screen.
+        showFrom = Math.max(
+          0,
+          ...[...document.querySelectorAll("[data-hide-scrollbar]")]
+            .map((cover) => cover.getBoundingClientRect())
+            .filter(({ height }) => height > 0)
+            .map(({ bottom }) => bottom + window.scrollY - innerHeight / 2),
+        );
+        thumb.style.visibility = sizes.range > 0 ? "visible" : "hidden";
+        thumb.style.height = `${sizes.height}px`;
+      }
+      const { travel, range } = sizes;
+      thumb.style.transform = `translate3d(0, ${range > 0 ? (window.scrollY / range) * travel : 0}px, 0)`;
+      thumb.toggleAttribute("data-covered", window.scrollY < showFrom);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const remeasure = () => {
+      stale = true;
+      schedule();
+    };
 
     update();
     // The page grows and shrinks, for example when an FAQ answer opens.
-    const observer = new ResizeObserver(schedule);
+    const observer = new ResizeObserver(remeasure);
     observer.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", remeasure);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", remeasure);
     };
   }, []);
 

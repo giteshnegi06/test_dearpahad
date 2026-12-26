@@ -35,7 +35,7 @@ export default function ProductGallery({ product }: { product: Product }) {
                 alt={alt}
                 fill
                 preload={index === 0}
-                sizes="(max-width: 1023px) 100vw, 624px"
+                sizes="(max-width: 767px) 100vw, (max-width: 1440px) 50vw, 780px"
                 className="object-cover"
               />
             </div>

@@ -38,7 +38,7 @@ export default function PurestPicks() {
         <div className="flex flex-col items-center gap-3">
           <h2
             id="picks-title"
-            className="text-center font-serif text-[32px] leading-[1.2] font-semibold uppercase sm:text-[40px]"
+            className="text-center font-serif text-[clamp(27px,8.2vw,32px)] leading-[1.2] font-semibold uppercase sm:text-[40px]"
           >
             Our Purest Picks
           </h2>
@@ -49,13 +49,14 @@ export default function PurestPicks() {
           </div>
         </div>
 
-        {/* A wrapping row instead of a grid, so an incomplete last row stays centered. */}
-        <ul className="flex w-full flex-wrap justify-center gap-(--gap) [--cols:2] [--gap:12px] sm:[--gap:16px] md:[--cols:3] lg:[--cols:4] xl:[--cols:5] xl:[--gap:20px]">
+        <ul className="product-list w-full justify-center">
           {purestPicks.map((product, index) => (
             <li
               key={product.slug}
-              // Five fill the row on wide screens, so a sixth would sit alone below them.
-              className={`w-[calc((100%-(var(--cols)-1)*var(--gap))/var(--cols))] ${index >= 5 ? "xl:hidden" : ""}`}
+              // Four, then five fill the row on wide screens, so another one would sit alone below them.
+              className={
+                index >= 5 ? "lg:hidden" : index === 4 ? "lg:max-xl:hidden" : ""
+              }
             >
               <ProductCard product={product} />
             </li>

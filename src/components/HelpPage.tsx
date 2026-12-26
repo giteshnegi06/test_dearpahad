@@ -58,13 +58,13 @@ export default function HelpPage({
             aria-label="Help pages"
             className="lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start"
           >
-            <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-0 lg:border-l lg:border-taupe">
+            <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:flex-col lg:gap-0 lg:border-l lg:border-taupe">
               {helpPages.map((page) => (
                 <li key={page.href}>
                   <Link
                     href={page.href}
                     aria-current={page.href === href ? "page" : undefined}
-                    className="block rounded-full border border-taupe px-3.5 py-2 text-[13px] leading-[1.4] text-umber transition-colors hover:text-forest aria-[current=page]:border-forest aria-[current=page]:bg-forest aria-[current=page]:text-white lg:-ml-px lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:px-5 lg:text-sm lg:aria-[current=page]:bg-transparent lg:aria-[current=page]:font-bold lg:aria-[current=page]:text-forest"
+                    className="block rounded-full border border-taupe px-1 py-2 text-center text-[13px] whitespace-nowrap sm:px-3.5 lg:text-left leading-[1.4] text-umber transition-colors hover:text-forest aria-[current=page]:border-forest aria-[current=page]:bg-forest aria-[current=page]:text-white lg:-ml-px lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:px-5 lg:text-sm lg:aria-[current=page]:bg-transparent lg:aria-[current=page]:font-bold lg:aria-[current=page]:text-forest"
                   >
                     {page.label}
                   </Link>

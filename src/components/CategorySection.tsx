@@ -18,34 +18,30 @@ export default function CategorySection() {
       // Sits above the clouds, whose plain lower part runs behind the heading.
       className="page-container relative z-20 flex flex-col gap-5 pt-4 pb-9"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
-        <div className="flex flex-col gap-2">
-          <p className="text-[11px] leading-[normal] font-bold tracking-[1.75px] text-forest uppercase">
-            Categories
-          </p>
-          <h2
-            id="categories-title"
-            className="font-serif text-4xl leading-[1.04] font-semibold sm:text-[44px]"
-          >
-            Shop By Category
-          </h2>
-          <p className="text-sm leading-[1.45] font-medium tracking-[0.35px] text-umber uppercase">
-            Handpicked Himalayan Specialties
-          </p>
-        </div>
-        <Link
-          href="/shop"
-          className="rounded-full border border-taupe px-[22px] py-[15px] text-xs leading-[1.22] font-bold tracking-[1.2px] whitespace-nowrap text-forest uppercase transition-colors hover:border-forest hover:bg-forest hover:text-white"
+      <div className="flex flex-col gap-2">
+        <p className="text-[11px] leading-[normal] font-bold tracking-[1.75px] text-forest uppercase">
+          Categories
+        </p>
+        <h2
+          id="categories-title"
+          className="font-serif text-4xl leading-[1.04] font-semibold sm:text-[44px]"
         >
-          View all collections
-        </Link>
+          Shop By Category
+        </h2>
+        <p className="text-sm leading-[1.45] font-medium tracking-[0.35px] text-umber uppercase">
+          Handpicked Himalayan Specialties
+        </p>
       </div>
 
       <hr className="border-taupe" />
 
-      <ul className="grid grid-cols-3 gap-x-4 gap-y-5 sm:gap-x-6 lg:grid-cols-6">
+      {/* Phones: one line to swipe through, cut off at the screen edge so it is clear that more follows. */}
+      <ul className="-mx-(--gutter) flex snap-x scroll-px-(--gutter) gap-3 overflow-x-auto overscroll-x-contain px-(--gutter) [scrollbar-width:none] sm:gap-5 md:mx-0 md:grid md:grid-cols-6 md:gap-x-3 md:overflow-visible md:px-0 lg:gap-x-6">
         {categories.map(({ name, slug, ...placement }) => (
-          <li key={slug}>
+          <li
+            key={slug}
+            className="w-[min(26vw,110px)] shrink-0 snap-start sm:w-[130px] md:w-auto"
+          >
             <Link
               href={`/shop?category=${slug}`}
               className="group flex flex-col items-center gap-2.5"
@@ -63,7 +59,7 @@ export default function CategorySection() {
                   />
                 </span>
               </span>
-              <span className="text-center font-serif text-base leading-[1.2] font-bold sm:text-[19px] lg:whitespace-nowrap">
+              <span className="text-center font-serif text-[clamp(13px,3.9vw,16px)] leading-[1.2] font-bold whitespace-nowrap sm:text-[18px] md:text-[15px] lg:text-[19px]">
                 {name}
               </span>
             </Link>

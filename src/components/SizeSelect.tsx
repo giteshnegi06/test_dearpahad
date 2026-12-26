@@ -8,7 +8,7 @@ type SizeSelectProps = {
   onChange: (label: string) => void;
 };
 
-/** Pack size menu on a product card. Its sizes are in the card's --u unit, see ProductCard. */
+/** Pack size menu on a product card. Its sizes are in the card's --u and --t units, see ProductCard. */
 export default function SizeSelect({
   label,
   sizes,
@@ -21,7 +21,7 @@ export default function SizeSelect({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="size-select field-sizing-content h-[calc(22*var(--u))] cursor-pointer appearance-none rounded-full border border-taupe bg-linen pr-[calc(17*var(--u))] pl-[calc(8*var(--u))] leading-none font-bold text-forest transition-colors hover:border-forest"
+        className="menu-select field-sizing-content h-[calc(22*var(--t))] cursor-pointer appearance-none rounded-full border border-taupe bg-linen pr-[calc(17*var(--u))] pl-[calc(8*var(--u))] leading-none font-bold text-forest transition-colors hover:border-forest"
       >
         {sizes.map((size) => (
           <option key={size.label} value={size.label}>

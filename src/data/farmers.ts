@@ -8,7 +8,7 @@ export type Farmer = {
 
 /** Background film of the farmers section, with a lighter, narrower version for phones. */
 export const farmersFilm = {
-  src: "/videos/farmers.mp4",
+  src: "/videos/farmers-v2.mp4",
   mobileSrc: "/videos/farmers-mobile.mp4",
   /** First frame of the film, shown until it plays. */
   cover: "/images/farmers/film-cover.webp",

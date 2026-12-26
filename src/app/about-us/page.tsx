@@ -39,7 +39,7 @@ export default function AboutPage() {
       <AnnouncementBar />
       <Navbar overlay />
       <main>
-        <section className="relative isolate flex min-h-[max(520px,44vw)] items-end bg-forest text-white">
+        <section className="relative isolate flex min-h-[max(min(520px,100svh),44vw)] items-end bg-forest text-white">
           <Image
             src="/images/about/peaks.webp"
             alt="Snow-covered Himalayan peaks under a deep blue sky"
@@ -54,8 +54,8 @@ export default function AboutPage() {
             aria-hidden
             className="absolute inset-0 -z-10 bg-linear-to-t from-forest via-forest/35 to-forest/30"
           />
-          <div className="page-container flex flex-col gap-4 pt-40 pb-14 lg:pb-20">
-            <h1 className="font-serif text-[64px] leading-none font-semibold sm:text-[96px] lg:text-[128px]">
+          <div className="page-container flex flex-col gap-4 pt-32 pb-14 sm:pt-40 lg:pb-20">
+            <h1 className="font-serif text-[clamp(50px,16.4vw,64px)] leading-none font-semibold sm:text-[96px] lg:text-[128px]">
               Dear Pahad,
             </h1>
             <p className="max-w-[520px] text-base leading-[1.6] sm:text-lg">
@@ -104,7 +104,7 @@ export default function AboutPage() {
               >
                 How we keep that promise
               </h2>
-              <p className="max-w-[380px] text-base leading-[1.6] text-umber">
+              <p className="max-w-[560px] text-base leading-[1.6] text-umber">
                 Three habits, the same for a jar of ghee as for a bag of rajma.
               </p>
             </div>
