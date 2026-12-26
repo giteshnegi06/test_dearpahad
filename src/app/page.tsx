@@ -3,7 +3,6 @@ import CategorySection from "@/components/CategorySection";
 import FaqSection from "@/components/FaqSection";
 import FarmersSection from "@/components/FarmersSection";
 import Footer from "@/components/Footer";
-import HarvestBanner from "@/components/HarvestBanner";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import PurestPicks from "@/components/PurestPicks";
@@ -20,7 +19,7 @@ export default function Home() {
         <PurestPicks />
         <WhyUs />
         <FarmersSection />
-        <HarvestBanner />
+        {/* HarvestBanner.tsx belongs here. It is about the honey, which is not on sale for now. */}
         <FaqSection />
       </main>
       <Footer />

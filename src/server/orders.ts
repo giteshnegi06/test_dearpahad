@@ -1,10 +1,11 @@
 import "server-only";
 import type { Order, OrderStatus } from "@/data/orders";
 import { products } from "@/data/products";
+import { isTestLogin } from "./otp";
 import type { Customer } from "./session";
 
 /** Made-up orders, so that the account pages can be seen before the shop takes real ones. */
-export const showsSamples = process.env.NODE_ENV === "development";
+export const showsSamples = isTestLogin;
 
 /**
  * Newest first.

@@ -11,11 +11,14 @@ const helpPages = [
   { label: "Shipping & Delivery", href: "/shipping" },
   { label: "Returns & Refunds", href: "/returns" },
   { label: "Terms & Conditions", href: "/terms" },
+  { label: "FAQs", href: "/faqs" },
 ];
 
 type HelpPageProps = {
   /** Address of this page, one of helpPages. */
   href: string;
+  /** Heading, if it is longer than the name in the list of help pages. */
+  title?: string;
   intro: string;
   /** The answers most people come for, shown first. */
   facts?: { value: string; label: string }[];
@@ -25,11 +28,12 @@ type HelpPageProps = {
 /** Shared frame of the customer help pages. */
 export default function HelpPage({
   href,
+  title,
   intro,
   facts,
   children,
 }: HelpPageProps) {
-  const title = helpPages.find((page) => page.href === href)?.label ?? "Help";
+  const label = helpPages.find((page) => page.href === href)?.label ?? "Help";
 
   return (
     <>
@@ -40,11 +44,11 @@ export default function HelpPage({
           <div className="page-container flex flex-col gap-6 pt-[19px] pb-10 lg:pb-14">
             <Breadcrumb
               parents={[{ name: "Home", href: "/" }]}
-              current={title}
+              current={label}
             />
             <div className="flex flex-col gap-3">
               <h1 className="font-serif text-[40px] leading-[1.05] font-semibold text-forest sm:text-[56px]">
-                {title}
+                {title ?? label}
               </h1>
               <p className="max-w-[560px] text-base leading-[1.6] text-umber">
                 {intro}
@@ -60,7 +64,7 @@ export default function HelpPage({
           >
             <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:flex-col lg:gap-0 lg:border-l lg:border-taupe">
               {helpPages.map((page) => (
-                <li key={page.href}>
+                <li key={page.href} className="last:odd:col-span-2">
                   <Link
                     href={page.href}
                     aria-current={page.href === href ? "page" : undefined}

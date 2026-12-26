@@ -5,9 +5,12 @@ import Link from "next/link";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import type { Product } from "@/data/products";
 import { ArrowRightIcon } from "./icons";
+import Skeleton from "./Skeleton";
 
 /** How long a picture stays before the other one fades in, in milliseconds. */
 const showFor = 60_000;
+/** The other picture is loaded this long before its turn, or as soon as someone reaches for the card. */
+const loadAhead = 15_000;
 /** A finger has to move this many pixels sideways to change the picture. */
 const swipeDistance = 30;
 
@@ -26,6 +29,8 @@ export default function CardPictures({ product }: { product: Product }) {
   const touchX = useRef<number | null>(null);
   const [showsPhoto, setShowsPhoto] = useState(false);
   const [held, setHeld] = useState(false);
+  const [wantsPhoto, setWantsPhoto] = useState(false);
+  const [hasPhoto, setHasPhoto] = useState(false);
   const change = () => setShowsPhoto((shown) => !shown);
 
   // Each picture gets its full time, also after someone changed it by hand.
@@ -40,25 +45,28 @@ export default function CardPictures({ product }: { product: Product }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let loadTimer: typeof timer;
     const observer = new IntersectionObserver(
       ([entry]) => {
         clearTimeout(timer);
-        if (entry.isIntersecting)
-          timer = setTimeout(
-            () => setShowsPhoto((shown) => !shown),
-            Math.max(1000, dueAt.current - Date.now()),
-          );
+        clearTimeout(loadTimer);
+        if (!entry.isIntersecting) return;
+        const left = Math.max(1000, dueAt.current - Date.now());
+        timer = setTimeout(() => setShowsPhoto((shown) => !shown), left);
+        loadTimer = setTimeout(() => setWantsPhoto(true), left - loadAhead);
       },
       { threshold: 0.5 },
     );
     observer.observe(frame);
     return () => {
       clearTimeout(timer);
+      clearTimeout(loadTimer);
       observer.disconnect();
     };
   }, [photo, held, showsPhoto]);
 
   const onPointerDown = (event: PointerEvent) => {
+    setWantsPhoto(true);
     touchX.current = event.pointerType === "touch" ? event.clientX : null;
   };
   const onPointerUp = (event: PointerEvent) => {
@@ -71,7 +79,10 @@ export default function CardPictures({ product }: { product: Product }) {
   return (
     <div
       ref={frameRef}
-      onPointerEnter={() => setHeld(true)}
+      onPointerEnter={() => {
+        setHeld(true);
+        setWantsPhoto(true);
+      }}
       onPointerLeave={() => setHeld(false)}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
@@ -84,7 +95,9 @@ export default function CardPictures({ product }: { product: Product }) {
         draggable={false}
         className="flex size-full items-center justify-center"
       >
+        <Skeleton />
         <Image
+          data-decor
           src="/images/products/card-background.webp"
           alt=""
           fill
@@ -101,13 +114,16 @@ export default function CardPictures({ product }: { product: Product }) {
             className="object-contain transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"
           />
         </div>
-        {photo && (
+        {photo && wantsPhoto && (
           <Image
+            data-decor
             src={photo.src}
             alt=""
             fill
+            loading="eager"
             sizes={sizes}
-            className={`object-cover transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${showsPhoto ? "opacity-100" : "opacity-0"}`}
+            onLoad={() => setHasPhoto(true)}
+            className={`object-cover transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${showsPhoto && hasPhoto ? "opacity-100" : "opacity-0"}`}
           />
         )}
       </Link>

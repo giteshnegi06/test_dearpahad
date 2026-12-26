@@ -28,8 +28,10 @@ const tryAgain = "Something went wrong. Please try again.";
 export async function sendCode(typed: string): Promise<Answer> {
   const mobile = mobileNumber(String(typed));
   if (!mobile) return { error: "Enter a valid 10-digit mobile number." };
-  if (!otpSender || !hasSecret())
-    return { error: "Login is not open yet. It opens with our checkout." };
+  if (!hasSecret()) {
+    console.error("Login needs SESSION_SECRET, at least 32 characters");
+    return { error: "Login is not open yet. Please come back soon." };
+  }
 
   try {
     const sent = await otpSender.send(mobile);
@@ -47,7 +49,7 @@ export async function sendCode(typed: string): Promise<Answer> {
 export async function checkCode(typed: string): Promise<Answer> {
   const code = String(typed);
   const pending = await getPendingLogin();
-  if (!pending || !otpSender)
+  if (!pending)
     return { error: "This code has expired. Please ask for a new one." };
   if (!new RegExp(`^\\d{${codeLength}}$`).test(code))
     return { error: `Enter all ${codeLength} digits.` };

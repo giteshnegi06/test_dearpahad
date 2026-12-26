@@ -15,6 +15,7 @@ import { discountPercent, formatPrice, freeShippingFrom } from "@/data/price";
 import { type Product, products } from "@/data/products";
 import { CloseIcon, TrashIcon, TruckIcon } from "./icons";
 import QuantityStepper from "./QuantityStepper";
+import Skeleton from "./Skeleton";
 
 /** Cart panel at the right edge. openCart() in data/cart.ts opens it from anywhere. */
 export default function CartDrawer() {
@@ -239,6 +240,7 @@ function CartRow({
         aria-hidden
         className={`${photoTile} size-[84px]`}
       >
+        <Skeleton soft />
         <Image
           src={image}
           alt=""
@@ -309,6 +311,7 @@ function Suggestion({ product, onNavigate }: SuggestionProps) {
         aria-hidden
         className={`${photoTile} h-[118px]`}
       >
+        <Skeleton soft />
         <Image
           src={image}
           alt=""

@@ -5,7 +5,7 @@ export default function HarvestBanner() {
   return (
     <section
       aria-label="Limited seasonal harvest"
-      className="relative isolate overflow-hidden border border-black bg-[#313826] text-center text-white"
+      className="lazy-section relative isolate overflow-hidden [--tall:410px] border border-black bg-[#313826] text-center text-white"
     >
       {/* Each plant is pinned to its own edge, so narrow screens still show both. Served as is, because
           recompressing smears the thin lines. */}

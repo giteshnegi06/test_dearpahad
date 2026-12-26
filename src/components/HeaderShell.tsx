@@ -66,7 +66,7 @@ export default function HeaderShell({ overlay, children }: HeaderShellProps) {
       <span
         ref={barRef}
         aria-hidden
-        className={`absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-sand bg-cream [.site-header:has(.menu-button[aria-expanded=true])>&]:opacity-100! ${overlay ? "opacity-0" : ""}`}
+        className={`absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-sand bg-cream ${overlay ? "opacity-0" : ""}`}
       />
       {children}
     </header>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 import AccountNav from "@/components/AccountNav";
+import AccountSkeleton from "@/components/AccountSkeleton";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -19,8 +20,8 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
       <AnnouncementBar />
       <Navbar />
       <main className="bg-oat">
-        {/* Who is logged in is known only when the page is opened. The empty space holds the place. */}
-        <Suspense fallback={<div className="min-h-[640px]" />}>
+        {/* Who is logged in is known only when the page is opened. */}
+        <Suspense fallback={<AccountSkeleton />}>
           <Frame>{children}</Frame>
         </Suspense>
       </main>

@@ -18,6 +18,8 @@ export type Product = {
   name: string;
   /** The name local people use, shown in brackets after the main one. */
   localName?: string;
+  /** What people also type in the search field. Shown nowhere. */
+  otherNames?: string;
   category: string;
   /** Smallest first. The first one is chosen until the visitor picks another. */
   sizes: ProductSize[];
@@ -38,15 +40,28 @@ export type Product = {
   paused?: boolean;
 };
 
-/** Shop filters. A product belongs to the category whose name it carries. */
-export const categories = [
+type Category = {
+  name: string;
+  slug: string;
+  /** Nothing of it is on sale for now: kept here, but shown nowhere. */
+  paused?: boolean;
+};
+
+const allCategories: Category[] = [
   { name: "Dry Fruits", slug: "dry-fruits" },
-  { name: "Honey", slug: "honey" },
+  { name: "Honey", slug: "honey", paused: true },
   { name: "Ghee", slug: "ghee" },
   { name: "Grains", slug: "grains" },
   { name: "Organic Foods", slug: "organic-foods" },
   { name: "Herbal Products", slug: "herbal-products" },
 ];
+
+/**
+ * The shop filters, the home page's circles and the stops in the phone menu. A product belongs to the
+ * category whose name it carries. A new category also needs a picture, see CategoryPicture.tsx, and
+ * can get its own drawing in MenuDrawings.tsx.
+ */
+export const categories = allCategories.filter(({ paused }) => !paused);
 
 /** The three photos every product on sale has in public/images/products/gallery. */
 const gallery = (
@@ -66,6 +81,7 @@ const catalog: Product[] = [
     slug: "apricot-oil",
     name: "Apricot Oil",
     localName: "Gutti Ka Tel",
+    otherNames: "khubani chuli kernel",
     category: "Herbal Products",
     sizes: [
       { label: "100ml", price: 575 },
@@ -132,6 +148,7 @@ const catalog: Product[] = [
   {
     slug: "a2-gir-cow-ghee",
     name: "A2 Gir Cow Ghee",
+    otherNames: "ghi gee clarified",
     category: "Ghee",
     sizes: [
       { label: "450ml", price: 849, originalPrice: 1049 },
@@ -157,6 +174,7 @@ const catalog: Product[] = [
   {
     slug: "walnuts",
     name: "Walnuts",
+    otherNames: "akhrot akhroat kernels giri",
     category: "Dry Fruits",
     sizes: [
       { label: "250g", price: 449, originalPrice: 599 },
@@ -183,6 +201,7 @@ const catalog: Product[] = [
   {
     slug: "himalayan-rajma",
     name: "Himalayan Rajma",
+    otherNames: "rajmah razma red kidney beans munsyari harsil dal",
     category: "Organic Foods",
     sizes: [
       { label: "500g", price: 349, originalPrice: 499 },
@@ -209,6 +228,7 @@ const catalog: Product[] = [
   {
     slug: "kodo-millet-flour",
     name: "Kodo Millet Flour",
+    otherNames: "kodra kodon atta",
     category: "Grains",
     sizes: [
       { label: "500g", price: 449, originalPrice: 649 },

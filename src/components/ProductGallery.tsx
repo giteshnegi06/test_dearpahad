@@ -3,11 +3,13 @@
 import Image from "next/image";
 import type { Product } from "@/data/products";
 import { ArrowRightIcon } from "./icons";
+import Skeleton from "./Skeleton";
 import { useSlides } from "./useSlides";
+import WishButton from "./WishButton";
 
 /** Large photos on the product page: swipe, use the arrows, or pick one of the small pictures. */
 export default function ProductGallery({ product }: { product: Product }) {
-  const { name, photos = [] } = product;
+  const { slug, name, photos = [] } = product;
   const { rowRef, current, onScroll, goTo } = useSlides(photos.length);
 
   return (
@@ -30,6 +32,7 @@ export default function ProductGallery({ product }: { product: Product }) {
               aria-label={`${index + 1} of ${photos.length}`}
               className="relative size-full shrink-0 snap-start snap-always"
             >
+              <Skeleton />
               <Image
                 src={src}
                 alt={alt}
@@ -41,6 +44,13 @@ export default function ProductGallery({ product }: { product: Product }) {
             </div>
           ))}
         </div>
+
+        <WishButton
+          slug={slug}
+          name={name}
+          className="absolute top-3 right-3 size-11 rounded-full bg-ivory/90 shadow-[0_2px_10px_rgb(43_30_23/0.18)] transition-colors hover:bg-ivory sm:top-4 sm:right-4"
+          heartClassName="size-[22px]"
+        />
 
         {[
           { label: "Previous picture", step: -1, side: "left-3 sm:left-4" },
@@ -68,6 +78,7 @@ export default function ProductGallery({ product }: { product: Product }) {
               onClick={() => goTo(index)}
               className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-xl opacity-70 ring-1 ring-taupe transition-[opacity,box-shadow] hover:opacity-100 aria-current:opacity-100 aria-current:ring-2 aria-current:ring-moss"
             >
+              <Skeleton />
               <Image
                 src={src}
                 alt=""

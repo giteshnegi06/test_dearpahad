@@ -6,7 +6,7 @@ export default function FarmersSection() {
   return (
     <section
       aria-labelledby="farmers-title"
-      // Overlaps the green banner below, so the banner shows through the ridge cut.
+      // Overlaps the section below, whose colour shows through the ridge cut.
       className="relative z-10 mb-[calc(var(--ridge)*-1-2px)]"
     >
       <div className="ridge-film relative isolate flex h-[clamp(440px,50vw,900px)] items-center justify-center bg-forest">

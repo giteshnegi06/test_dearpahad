@@ -3,9 +3,10 @@ import Link from "next/link";
 import AccountLink from "./AccountLink";
 import CartButton from "./CartButton";
 import HeaderShell from "./HeaderShell";
-import { HeartIcon, UserIcon } from "./icons";
+import { UserIcon } from "./icons";
 import MobileMenu from "./MobileMenu";
 import SearchField from "./SearchField";
+import WishlistLink from "./WishlistLink";
 
 const navLinks = [
   { label: "Shop", href: "/shop" },
@@ -13,7 +14,7 @@ const navLinks = [
 ];
 
 const iconLink =
-  "flex h-11 w-9 max-[389px]:w-8 items-center justify-center rounded-full transition-colors hover:bg-forest/8 md:w-11 clear:hover:bg-white/15";
+  "flex h-11 w-9 max-[389px]:w-8 items-center justify-center rounded-full transition-[color,background-color,opacity] hover:bg-forest/8 md:w-11 clear:hover:bg-white/15";
 
 type NavbarProps = {
   /** For pages that open with a full-width picture: the bar is see-through at the top. */
@@ -25,8 +26,11 @@ export default function Navbar({ overlay = false }: NavbarProps) {
     <HeaderShell overlay={overlay}>
       {/* Equal 1fr side columns keep the logo on the true center line. */}
       <div className="page-container group/bar grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[84px]">
-        {/* Phones have no room for the account icon, so it is a line of their menu. */}
-        <MobileMenu links={navLinks} />
+        {/* On phones the search moves to this side, so that neither side gets crowded. */}
+        <div className="flex items-center md:hidden">
+          <MobileMenu links={navLinks} />
+          <SearchField className={iconLink} fromLeft />
+        </div>
 
         <nav
           aria-label="Main"
@@ -69,16 +73,17 @@ export default function Navbar({ overlay = false }: NavbarProps) {
 
         {/* The negative margin lines the last icon, not its tap area, up with the page edge. */}
         <div className="-mr-[7px] flex items-center justify-end md:-mr-[11px] md:gap-1">
-          <SearchField className={iconLink} />
+          <div className="max-md:hidden">
+            <SearchField className={iconLink} />
+          </div>
+          {/* The open search field of phones reaches over the logo and this icon. */}
           <AccountLink
             aria-label="My account"
-            className={`${iconLink} max-md:hidden`}
+            className={`${iconLink} max-md:group-has-[[data-search-open]]/bar:pointer-events-none max-md:group-has-[[data-search-open]]/bar:opacity-0`}
           >
             <UserIcon />
           </AccountLink>
-          <Link href="/wishlist" aria-label="Wishlist" className={iconLink}>
-            <HeartIcon />
-          </Link>
+          <WishlistLink className={iconLink} />
           <CartButton className={iconLink} />
         </div>
       </div>

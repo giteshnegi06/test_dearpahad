@@ -8,6 +8,7 @@ import type { Product } from "@/data/products";
 import AddToCartButton from "./AddToCartButton";
 import CardPictures from "./CardPictures";
 import SizeSelect from "./SizeSelect";
+import WishButton from "./WishButton";
 
 /**
  * Every size is a multiple of --u, which is 1px on a 200px wide card (the Figma size).
@@ -90,19 +91,12 @@ export default function ProductCard({ product }: { product: Product }) {
               />
               Add to cart
             </AddToCartButton>
-            <button
-              type="button"
-              aria-label={`Save ${name}`}
-              className="flex size-[calc(34*var(--t))] shrink-0 cursor-pointer items-center justify-center rounded-[calc(7*var(--u))] border border-[#d2c4ab] bg-ivory transition-colors hover:bg-oat"
-            >
-              <Image
-                src="/icons/heart.svg"
-                alt=""
-                width={15}
-                height={15}
-                className="size-[calc(15*var(--u))]"
-              />
-            </button>
+            <WishButton
+              slug={slug}
+              name={name}
+              className="relative size-[calc(34*var(--t))] shrink-0 rounded-[calc(7*var(--u))] border border-[#d2c4ab] bg-ivory transition-colors hover:bg-oat"
+              heartClassName="size-[calc(15*var(--u))]"
+            />
           </div>
         </div>
       </article>

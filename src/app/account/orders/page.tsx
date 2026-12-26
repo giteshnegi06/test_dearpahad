@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountTitle, NoOrders, SampleNote } from "@/components/AccountParts";
+import { AccountPageSkeleton } from "@/components/AccountSkeleton";
 import OrderList from "@/components/OrderList";
 import { getMember } from "@/server/customer";
 import { getOrders, showsSamples } from "@/server/orders";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "My orders | Dear Pahad" };
 
 export default function OrdersPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<AccountPageSkeleton />}>
       <Orders />
     </Suspense>
   );

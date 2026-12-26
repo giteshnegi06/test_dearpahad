@@ -80,10 +80,13 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Returns false when the cart already holds as many packs of this size as one may buy. */
 export function addToCart(slug: string, size: string, quantity = 1) {
   const current = getItems();
+  const before = current.find((item) => isSame(item, slug, size))?.quantity;
+  if (before === maxQuantity) return false;
   save(
-    current.some((item) => isSame(item, slug, size))
+    before !== undefined
       ? current.map((item) =>
           isSame(item, slug, size)
             ? { ...item, quantity: clamp(item.quantity + quantity) }
@@ -91,6 +94,7 @@ export function addToCart(slug: string, size: string, quantity = 1) {
         )
       : [...current, { slug, size, quantity: clamp(quantity) }],
   );
+  return true;
 }
 
 export const setQuantity = (slug: string, size: string, quantity: number) =>

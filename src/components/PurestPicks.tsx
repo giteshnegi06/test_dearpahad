@@ -18,7 +18,7 @@ export default function PurestPicks() {
   return (
     <section
       aria-labelledby="picks-title"
-      className="relative isolate overflow-hidden bg-oat"
+      className="lazy-section relative isolate overflow-hidden bg-oat [--tall:calc(250px+240vw)] md:[--tall:calc(174px+113vw)] lg:[--tall:760px]"
     >
       <div aria-hidden className="absolute inset-0 -z-10 opacity-38">
         {botanicals.map(({ file, width, height, className }) => (

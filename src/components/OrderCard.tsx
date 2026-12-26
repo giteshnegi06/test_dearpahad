@@ -15,6 +15,7 @@ import { formatPrice } from "@/data/price";
 import { products } from "@/data/products";
 import { textButton } from "./formStyles";
 import { BoxIcon, CartIcon, CheckIcon, PinIcon, TruckIcon } from "./icons";
+import Skeleton from "./Skeleton";
 
 const stepIcons: ReactNode[] = [
   <CartIcon key="confirmed" />,
@@ -221,6 +222,7 @@ export default function OrderCard({ order, open }: OrderCardProps) {
 function Thumbnail({ image }: { image: string }) {
   return (
     <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl border border-ivory bg-[#eadcc4] sm:size-16">
+      <Skeleton />
       <Image
         src={image}
         alt=""

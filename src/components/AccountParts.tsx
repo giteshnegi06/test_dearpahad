@@ -9,21 +9,20 @@ export function AccountTitle({ children }: { children: ReactNode }) {
   );
 }
 
-/** Says that the orders are made up. Never part of the live site. */
+/** Says that the orders are made up. */
 export function SampleNote() {
   return (
     <p className="rounded-xl bg-[#e8eee3] px-4 py-3 text-sm leading-[1.4] text-forest">
-      Test mode: these orders are samples. Real customers do not see them.
+      Test mode: these orders are only samples.
     </p>
   );
 }
 
-export function NoOrders() {
+/** Shown where a list has nothing in it yet. */
+export function EmptyCard({ title }: { title: string }) {
   return (
     <div className="account-empty flex flex-col items-center gap-4 rounded-3xl bg-ivory px-5 pt-10 pb-36 text-center sm:pt-12 sm:pb-44">
-      <p className="font-serif text-2xl leading-[1.2] font-semibold">
-        No orders yet
-      </p>
+      <p className="font-serif text-2xl leading-[1.2] font-semibold">{title}</p>
       <Link
         href="/shop"
         className="rounded-full bg-forest px-7 py-3 text-[15px] font-bold text-white transition-colors hover:bg-moss"
@@ -33,3 +32,5 @@ export function NoOrders() {
     </div>
   );
 }
+
+export const NoOrders = () => <EmptyCard title="No orders yet" />;

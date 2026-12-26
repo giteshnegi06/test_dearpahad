@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addToCart, openCart } from "@/data/cart";
+import AddToCartButton from "./AddToCartButton";
 import QuantityStepper from "./QuantityStepper";
 
 type PurchaseButtonsProps = { slug: string; size: string; name: string };
@@ -22,14 +23,15 @@ export default function PurchaseButtons({
           onChange={setQuantity}
           className="h-[47px] w-31"
         />
-        <button
-          type="button"
+        <AddToCartButton
+          slug={slug}
+          size={size}
+          quantity={quantity}
           aria-label={`Add ${name} to cart`}
-          onClick={() => addToCart(slug, size, quantity)}
           className="h-[47px] min-w-0 flex-1 cursor-pointer rounded-full bg-moss px-4 text-xs leading-[1.25] font-bold tracking-[1.5px] whitespace-nowrap text-white uppercase transition-colors hover:bg-forest"
         >
           Add to cart
-        </button>
+        </AddToCartButton>
       </div>
       <button
         type="button"

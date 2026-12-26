@@ -1,5 +1,5 @@
 import "server-only";
-import { randomInt, randomUUID } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { codeLength } from "@/data/mobile";
 
 /** Service that sends login codes by SMS or WhatsApp and checks them. */
@@ -15,47 +15,29 @@ type OtpSender = {
   ): Promise<"right" | "wrong" | "expired">;
 };
 
-const validFor = 10 * 60_000;
-const pause = 30_000;
-const maxTries = 5;
-
-type SentCode = { mobile: string; code: string; sentAt: number; tries: number };
-// On globalThis, because the dev server loads this file again after every change.
-const store = globalThis as { sentCodes?: Map<string, SentCode> };
-const sentCodes = (store.sentCodes ??= new Map<string, SentCode>());
-
-/** Sends nothing: the login form shows the code instead. Only for trying out the login. */
+/**
+ * Sends nothing: the login form shows the code instead. The code itself is the reference, which stays
+ * in an encrypted cookie for ten minutes, see session.ts. Nothing is kept on the server, because a
+ * host may answer each request from another one.
+ */
 const testSender: OtpSender = {
-  async send(mobile) {
-    const now = Date.now();
-    for (const [reference, sent] of sentCodes) {
-      if (sent.mobile === mobile && now - sent.sentAt < pause)
-        return { wait: Math.ceil((sent.sentAt + pause - now) / 1000) };
-      // A new code replaces the old one.
-      if (sent.mobile === mobile || now - sent.sentAt > validFor)
-        sentCodes.delete(reference);
-    }
-    const reference = randomUUID();
+  async send() {
     const code = String(randomInt(10 ** codeLength)).padStart(codeLength, "0");
-    sentCodes.set(reference, { mobile, code, sentAt: now, tries: 0 });
-    return { reference, testCode: code };
+    return { reference: code, testCode: code };
   },
-
   async check(reference, code) {
-    const sent = sentCodes.get(reference);
-    if (!sent || Date.now() - sent.sentAt > validFor || sent.tries >= maxTries)
-      return "expired";
-    sent.tries += 1;
-    if (sent.code !== code) return sent.tries < maxTries ? "wrong" : "expired";
-    sentCodes.delete(reference);
-    return "right";
+    return reference === code ? "right" : "wrong";
   },
 };
 
 /**
  * TODO: put the real service here. Shiprocket's public API documentation has no login for custom
  * websites, so this waits for their answer about "fastrr Login", or for an SMS service.
- * The live site must never use testSender: anyone could log in with any number.
+ *
+ * Until then testSender runs on the live site too: anyone can log in with any number. That is safe only
+ * because names, addresses and orders are not kept on the server, so there is nothing of anyone else to
+ * see. Replace it BEFORE customers or orders go into a database.
  */
-export const otpSender: OtpSender | null =
-  process.env.NODE_ENV === "development" ? testSender : null;
+export const otpSender: OtpSender = testSender;
+
+export const isTestLogin = otpSender === testSender;

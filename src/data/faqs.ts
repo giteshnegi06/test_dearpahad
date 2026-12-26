@@ -1,4 +1,13 @@
-export type Faq = { question: string; answer: string };
+import { codeLength } from "./mobile";
+import { policy } from "./policies";
+import { formatPrice, freeShippingFrom } from "./price";
+
+export type Faq = {
+  question: string;
+  answer: string;
+  /** Page with more about it, shown after the answer. */
+  link?: { label: string; href: string };
+};
 
 const sourcing: Faq = {
   question: "Where do dearpahad products come from?",
@@ -20,8 +29,7 @@ const testing: Faq = {
 
 const shipping: Faq = {
   question: "When is shipping free?",
-  answer:
-    "Shipping is free on all orders above ₹1999. For other orders, the shipping charge is shown at checkout.",
+  answer: `Shipping is free on orders of ${formatPrice(freeShippingFrom)} and above. For other orders, the shipping charge is shown at checkout.`,
 };
 
 const payment: Faq = {
@@ -29,14 +37,16 @@ const payment: Faq = {
   answer: "You can pay by UPI, card, NetBanking or cash on delivery.",
 };
 
+const range: Faq = {
+  question: "What can I buy from dearpahad?",
+  answer:
+    "Dry fruits, ghee, grains, organic foods and herbal products, all handpicked Himalayan specialties.",
+};
+
 /** Shown on the home page. */
 export const faqs: Faq[] = [
   sourcing,
-  {
-    question: "What can I buy from dearpahad?",
-    answer:
-      "Dry fruits, honey, ghee, grains, organic foods and herbal products, all handpicked Himalayan specialties.",
-  },
+  range,
   purity,
   testing,
   shipping,
@@ -45,3 +55,146 @@ export const faqs: Faq[] = [
 
 /** Shown on every product page. */
 export const productFaqs: Faq[] = [sourcing, testing, shipping, payment];
+
+const shippingPage = { label: "Shipping & Delivery", href: "/shipping" };
+const returnsPage = { label: "Returns & Refunds", href: "/returns" };
+
+/**
+ * All questions, shown on the FAQs page. The answers repeat what the shipping, returns and terms pages
+ * promise, so change them together.
+ */
+export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
+  {
+    id: "products",
+    title: "Products",
+    faqs: [
+      sourcing,
+      range,
+      purity,
+      testing,
+      {
+        question: "Will you add more products?",
+        answer:
+          "Yes, our shop is growing step by step. Search for what you miss, and we show you if it is coming soon.",
+      },
+    ],
+  },
+  {
+    id: "using",
+    title: "Using them",
+    faqs: [
+      {
+        question: "How should I store the products?",
+        answer:
+          "Please follow the label on the pack. Every product has its own.",
+      },
+      {
+        question: "Why has my ghee turned grainy?",
+        answer:
+          "Cold weather does that. It is natural and not a fault, and the ghee turns smooth again when you warm it.",
+      },
+      {
+        question: "Can I cook with the apricot oil?",
+        answer:
+          "No. Our apricot oil (Gutti Ka Tel) is for skin and hair only. Please do not eat it.",
+      },
+      {
+        question: "I have a food allergy. What should I know?",
+        answer:
+          "We sell nuts. Please read the label and ask us before you order.",
+      },
+    ],
+  },
+  {
+    id: "orders",
+    title: "Orders & payment",
+    faqs: [
+      payment,
+      {
+        question: "Is it safe to pay online?",
+        answer:
+          "Online payments are handled by a payment provider. We do not see or store your card number or UPI PIN.",
+      },
+      {
+        question: "Do the prices include GST?",
+        answer:
+          "Yes. Only a delivery charge can be added, and you see it at checkout before you pay.",
+      },
+      {
+        question: "Can I cancel my order?",
+        answer:
+          "Yes, free of charge until your parcel leaves us, and we refund the full amount. After that we can no longer stop it.",
+        link: returnsPage,
+      },
+    ],
+  },
+  {
+    id: "delivery",
+    title: "Delivery",
+    faqs: [
+      shipping,
+      {
+        question: "How long does delivery take?",
+        answer: `Your parcel leaves us within ${policy.dispatchDays} working days. Most cities and towns take ${policy.deliveryDays} working days after that, hill districts and remote places ${policy.remoteDeliveryDays}.`,
+        link: shippingPage,
+      },
+      {
+        question: "Where do you deliver?",
+        answer:
+          "Across India, wherever our courier partners reach. We do not ship outside India yet.",
+      },
+      {
+        question: "How can I follow my parcel?",
+        answer:
+          "Enter your order number and mobile number on our tracking page.",
+        link: { label: "Track Order", href: "/track-order" },
+      },
+      {
+        question: "Can I change my address after ordering?",
+        answer:
+          "Yes, until the parcel leaves us. Contact us with your order number.",
+      },
+    ],
+  },
+  {
+    id: "returns",
+    title: "Returns",
+    faqs: [
+      {
+        question: "What if my product arrives damaged or wrong?",
+        answer: `Tell us within ${policy.reportHours} hours of delivery and send your order number with photos of the box and the product. You get a replacement or a refund.`,
+        link: returnsPage,
+      },
+      {
+        question: "Can I return food I do not like?",
+        answer:
+          "No. Food cannot go back on the shelf once it has left us, so we only take back products that have a fault.",
+      },
+      {
+        question: "When do I get my refund?",
+        answer: `Once it is approved, it takes ${policy.refundDays} working days. We pay it back the way you paid. For cash on delivery, we ask for a UPI ID or bank account.`,
+      },
+    ],
+  },
+  {
+    id: "account",
+    title: "Your account",
+    faqs: [
+      {
+        question: "How do I log in?",
+        answer: `Enter your mobile number, then the ${codeLength}-digit code you get for it. There is no password, and a new number gets its account the same way.`,
+      },
+      {
+        question: "Where are my saved products?",
+        answer:
+          "Tap the heart on a product to save it. Your wishlist stays on the device and in the browser where you saved it.",
+        link: { label: "Wishlist", href: "/wishlist" },
+      },
+      {
+        question: "Why can I only add 10 of one pack?",
+        answer:
+          "That is the most the cart takes of each size. If you need more, contact us before you order.",
+      },
+    ],
+  },
+];

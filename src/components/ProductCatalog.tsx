@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ComponentProps } from "react";
+import { findComingSoon, isNamed } from "@/data/comingSoon";
 import { categories, type Product, products } from "@/data/products";
+import ComingSoon from "./ComingSoon";
 import FilterSheet from "./FilterSheet";
 import { CheckIcon, CloseIcon } from "./icons";
 import ProductCard from "./ProductCard";
@@ -42,14 +44,29 @@ type CatalogViewProps = {
   search?: string;
 };
 
-/** Every word has to appear somewhere in the product's name, category or short text. */
-function matches(product: Product, search: string) {
-  const { name, localName = "", category, intro } = product;
-  const text = `${name} ${localName} ${category} ${intro}`.toLowerCase();
+/** Every word has to appear somewhere in the product's short text. */
+function isDescribed({ intro }: Product, search: string) {
+  const text = intro.toLowerCase();
   return search
     .toLowerCase()
     .split(/\s+/)
     .every((word) => text.includes(word));
+}
+
+/**
+ * What a search is about: products on sale with that name, else one we do not sell yet, else products
+ * whose text has the words. In this order, because the text of the ghee also speaks of rice and dal.
+ */
+function searchProducts(search: string) {
+  const named = products.filter((product) => isNamed(product, search));
+  if (!search || named.length > 0)
+    return { found: search ? named : products, soon: undefined };
+
+  const soon = findComingSoon(search);
+  const found = soon
+    ? []
+    : products.filter((product) => isDescribed(product, search));
+  return { found, soon };
 }
 
 export function CatalogView({
@@ -63,9 +80,9 @@ export function CatalogView({
     ? sort
     : "featured";
 
-  const shown = products.filter(
-    (product) =>
-      (!active || product.category === active.name) && matches(product, search),
+  const { found, soon } = searchProducts(search);
+  const shown = found.filter(
+    ({ category }) => !active || category === active.name,
   );
   if (order === "price-low")
     shown.sort((a, b) => a.sizes[0].price - b.sizes[0].price);
@@ -174,7 +191,9 @@ export function CatalogView({
 
         <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
           <p role="status" className="text-sm leading-5 text-umber">
-            {shown.length} {shown.length === 1 ? "product" : "products"}
+            {soon
+              ? "Coming soon"
+              : `${shown.length} ${shown.length === 1 ? "product" : "products"}`}
             {search && <span className="sr-only"> for “{search}”</span>}
           </p>
           {search && (
@@ -202,6 +221,13 @@ export function CatalogView({
             </li>
           ))}
         </ul>
+      ) : soon ? (
+        <ComingSoon
+          // A new search plays the smile again.
+          key={soon.name}
+          title={`${soon.line}, coming soon.`}
+          text={`We will list ${soon.name} here soon. Until then, have a look at what is ready for you today.`}
+        />
       ) : (
         <p className="rounded-xl border border-sand bg-ivory px-6 py-16 text-center font-serif text-2xl text-balance leading-[1.2] font-semibold">
           {search

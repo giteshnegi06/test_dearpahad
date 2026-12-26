@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import FooterBar from "./FooterBar";
-import { BankIcon, CashIcon } from "./icons";
+import { BankIcon, CashIcon, InstagramIcon, ThreadsIcon } from "./icons";
 import RevealOnScroll from "./RevealOnScroll";
 
 const linkGroups = [
@@ -21,6 +21,19 @@ const linkGroups = [
       { label: "Returns & Refunds", href: "/returns" },
       { label: "Terms & Conditions", href: "/terms" },
     ],
+  },
+];
+
+const socialLinks = [
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/dearpahad",
+    icon: <InstagramIcon />,
+  },
+  {
+    name: "Threads",
+    href: "https://www.threads.com/@dearpahad",
+    icon: <ThreadsIcon />,
   },
 ];
 
@@ -47,33 +60,50 @@ const paymentBadge =
 
 export default function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-[#f1e7db] text-[#4a3728]">
+    <footer className="lazy-section relative isolate overflow-hidden bg-[#f1e7db] text-[#4a3728] [--tall:calc(460px+60vw)] sm:[--tall:calc(397px+60vw)] md:[--tall:calc(285px+46.5vw)] lg:[--tall:calc(245px+31.25vw)]">
       <RevealOnScroll className="footer-content page-container flex flex-col gap-9 pt-12 pb-10 md:flex-row md:justify-between lg:pt-14 lg:pb-12">
         <div className="flex flex-col gap-5">
           <p className="max-w-[300px] font-serif text-[30px] leading-[1.1] font-semibold text-forest lg:text-[36px]">
             A little piece of the mountains.
           </p>
-          {/* Not a form yet: without a mailing service, submitting would put the address in the page URL. */}
-          <div className="flex w-full items-stretch overflow-clip rounded-full border border-[#c8bfb0] bg-white focus-within:border-ink sm:w-[300px]">
-            <input
-              type="email"
-              autoComplete="email"
-              aria-label="Email address for new arrivals and offers"
-              placeholder="Get news and offers by email"
-              className="min-w-0 flex-1 py-[11px] pr-2 pl-5 text-base leading-4 text-ink outline-none placeholder:text-[clamp(13px,4vw,16px)] placeholder:text-umber md:placeholder:text-[13px] md:text-[13px] md:leading-4"
-            />
-            <button
-              type="button"
-              aria-label="Subscribe"
-              className="m-1 flex w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-forest transition-colors hover:bg-moss"
-            >
-              <Image
-                src="/icons/arrow-right.svg"
-                alt=""
-                width={14}
-                height={14}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center md:flex-col md:items-start lg:flex-row lg:items-center">
+            {/* Not a form yet: without a mailing service, submitting would put the address in the page URL. */}
+            <div className="flex w-full items-stretch overflow-clip rounded-full border border-[#c8bfb0] bg-white focus-within:border-ink sm:w-[300px]">
+              <input
+                type="email"
+                autoComplete="email"
+                aria-label="Email address for new arrivals and offers"
+                placeholder="Get news and offers by email"
+                className="min-w-0 flex-1 py-[11px] pr-2 pl-5 text-base leading-4 text-ink outline-none placeholder:text-[clamp(13px,4vw,16px)] placeholder:text-umber md:placeholder:text-[13px] md:text-[13px] md:leading-4"
               />
-            </button>
+              <button
+                type="button"
+                aria-label="Subscribe"
+                className="m-1 flex w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-forest transition-colors hover:bg-moss"
+              >
+                <Image
+                  src="/icons/arrow-right.svg"
+                  alt=""
+                  width={14}
+                  height={14}
+                />
+              </button>
+            </div>
+            <ul className="flex gap-2">
+              {socialLinks.map(({ name, href, icon }) => (
+                <li key={name}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`dearpahad on ${name}, opens in a new tab`}
+                    className="flex size-11 items-center justify-center rounded-full border border-[#c8bfb0] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-white"
+                  >
+                    {icon}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

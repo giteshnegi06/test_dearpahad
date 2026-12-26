@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope, Poppins } from "next/font/google";
 import CartDrawer from "@/components/CartDrawer";
+import Extra from "@/components/Extra";
 import FloatingCart from "@/components/FloatingCart";
 import LoginPopup from "@/components/LoginPopup";
+import PictureRetry from "@/components/PictureRetry";
 import ScrollBar from "@/components/ScrollBar";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
@@ -61,11 +63,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <script dangerouslySetInnerHTML={{ __html: ignoreExtensions }} />
         )}
         {children}
-        <FloatingCart />
-        <CartDrawer />
-        <LoginPopup />
-        <ScrollBar />
-        <SmoothScroll />
+        <Extra>
+          <FloatingCart />
+        </Extra>
+        <Extra>
+          <CartDrawer />
+        </Extra>
+        <Extra>
+          <LoginPopup />
+        </Extra>
+        <Extra>
+          <ScrollBar />
+          <SmoothScroll />
+          <PictureRetry />
+        </Extra>
       </body>
     </html>
   );

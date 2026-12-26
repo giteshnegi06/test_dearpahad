@@ -21,11 +21,13 @@
   --font-price: var(--font-poppins);
 }
 
-/* Styles for the header while it lies see-through over the hero. An open phone menu makes it solid. */
+/* Styles for the header while it lies see-through over the hero, or over the open phone menu. */
 @custom-variant clear {
   &:is(
-    .site-header[data-clear]:not(:has(.menu-button[aria-expanded="true"])),
-    .site-header[data-clear]:not(:has(.menu-button[aria-expanded="true"])) *
+    .site-header[data-clear],
+    .site-header[data-clear] *,
+    .site-header:has(.menu-button[aria-expanded="true"]),
+    .site-header:has(.menu-button[aria-expanded="true"]) *
   ) {
     @slot;
   }
@@ -86,12 +88,14 @@ body {
   color: var(--color-ink);
 }
 
-/* ScrollBar.tsx draws the scrollbar for mouse users. Touch screens keep their own, which already floats. */
+/* ScrollBar.tsx draws the scrollbar for mouse users. Tablets keep their own, which already floats, and
+   phones show none at all. */
 .scroll-thumb {
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) and (scripting: enabled) {
+@media (width < 48rem),
+  (hover: hover) and (pointer: fine) and (scripting: enabled) {
   html {
     scrollbar-width: none;
   }
@@ -99,7 +103,9 @@ body {
   html::-webkit-scrollbar {
     display: none;
   }
+}
 
+@media (width >= 48rem) and (hover: hover) and (pointer: fine) and (scripting: enabled) {
   .scroll-thumb {
     display: block;
   }
@@ -117,13 +123,21 @@ body {
 }
 
 /* Search field of the header. It always has its full width and only a growing part of it is shown, so
-   nothing else in the header has to move. Its right end lies on the search icon. */
+   nothing else in the header has to move. One end lies on the search icon: the left one on phones
+   (data-from-left), the right one on wider screens. */
 .search-field {
-  /* Phones: from the menu button to the icon, over the logo. 2 icons and the menu button stay free. */
+  /* Phones: from the icon over the logo and the account icon. 2 icons and the menu button stay free. */
+  --closed: inset(0 0 0 calc(100% - 44px) round 999px);
+  --input-from: 24px;
   width: calc(100vw - 2 * var(--gutter) - 101px);
   opacity: 0;
-  clip-path: inset(0 0 0 calc(100% - 44px) round 999px);
+  clip-path: var(--closed);
   translate: 0 -50%;
+
+  &[data-from-left] {
+    --closed: inset(0 calc(100% - 44px) 0 0 round 999px);
+    --input-from: -24px;
+  }
 
   @media (width < 390px) {
     width: calc(100vw - 2 * var(--gutter) - 93px);
@@ -140,7 +154,7 @@ body {
 
   > input {
     opacity: 0;
-    translate: 24px 0;
+    translate: var(--input-from) 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -204,6 +218,559 @@ body {
     opacity: 1;
     rotate: 0deg;
     scale: 0.85;
+  }
+}
+
+/* A section below the first screen. The browser builds it, and loads its pictures, only when it comes
+   near. Until then --tall stands in for its height, so it should be close to the real one. */
+@utility lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--tall);
+}
+
+/* The heart on products, see WishButton.tsx. It fills from its middle when a product is saved. */
+.wish-heart {
+  overflow: visible;
+}
+
+.wish-fill {
+  fill: var(--color-rust);
+  stroke: var(--color-rust);
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 50% 50%;
+
+  [aria-pressed="true"] > .wish-heart > &,
+  .wish-flying > & {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+      opacity 0.2s;
+  }
+}
+
+.wish-flying {
+  position: fixed;
+  z-index: 55;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wish-burst {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  /* Each spark is a dot in the middle of a turned square, so upwards is always outwards. */
+  i {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: wish-spark 0.6s ease-out 0.12s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 2px);
+      border-radius: 50%;
+      background: #d99a3d;
+    }
+
+    &:nth-child(even)::before {
+      background: var(--color-rust);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wish-button[data-played="added"] > .wish-heart {
+    animation: wish-beat 0.55s ease-out;
+  }
+
+  .wish-button[data-played="removed"] > .wish-heart {
+    animation: wish-drop 0.35s ease-out;
+  }
+
+  .wish-burst {
+    display: block;
+  }
+}
+
+@keyframes wish-beat {
+  25% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.3);
+  }
+  80% {
+    transform: scale(0.95);
+  }
+}
+
+@keyframes wish-drop {
+  45% {
+    transform: scale(0.78) rotate(-12deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(5deg);
+  }
+}
+
+@keyframes wish-spark {
+  from {
+    opacity: 1;
+    transform: translateY(-25%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-78%) scale(0.5);
+  }
+}
+
+/* A card taken off the wishlist. WishlistView.tsx removes it when this has ended. */
+.wish-card[data-leaving] {
+  pointer-events: none;
+  animation: wish-leave 0.35s ease-in forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+  }
+}
+
+@keyframes wish-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+/* After a click the label of the button makes room for "Added" for a moment, see AddToCartButton.tsx. */
+.cart-add {
+  --time: 1.9s;
+}
+
+.cart-add-label[data-played] {
+  animation: cart-label var(--time) both;
+}
+
+.cart-add-done {
+  opacity: 0;
+  animation: cart-done var(--time) both;
+
+  /* Lighter green that runs in from the left. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #4f7040;
+    transform-origin: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cart-add-label[data-played] {
+    animation-name: cart-label, cart-label-move;
+  }
+
+  .cart-add:has(> .cart-add-done) {
+    animation: cart-press 0.4s ease-out;
+  }
+
+  .cart-add-done {
+    &::before {
+      animation: cart-fill 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
+    }
+
+    path {
+      stroke-dasharray: 1 1;
+      animation: cart-check 0.35s ease-out 0.3s backwards;
+    }
+  }
+}
+
+@keyframes cart-label {
+  0%,
+  88%,
+  100% {
+    opacity: 1;
+  }
+
+  10%,
+  80% {
+    opacity: 0;
+  }
+}
+
+@keyframes cart-label-move {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+
+  12% {
+    transform: translateY(-110%);
+  }
+
+  12.01%,
+  78% {
+    transform: translateY(90%);
+  }
+}
+
+@keyframes cart-done {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+
+  6%,
+  78% {
+    opacity: 1;
+  }
+}
+
+@keyframes cart-press {
+  35% {
+    transform: scale(0.95);
+  }
+
+  70% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes cart-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes cart-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Three lines that turn into a cross, see MobileMenu.tsx. */
+.menu-lines {
+  position: relative;
+  width: 18px;
+  height: 14px;
+
+  i {
+    position: absolute;
+    inset: 6px 0 auto;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
+        opacity 0.2s;
+    }
+
+    &:first-child {
+      transform: translateY(-6px);
+    }
+
+    &:last-child {
+      transform: translateY(6px);
+    }
+  }
+
+  [aria-expanded="true"] > & i {
+    &:first-child {
+      transform: rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0.2);
+    }
+
+    &:last-child {
+      transform: rotate(-45deg);
+    }
+  }
+}
+
+/* The menu unrolls from the header. It lies behind the logo and icons, which turn white over it. */
+.mobile-menu,
+.menu-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -10;
+  display: none;
+  opacity: 0;
+
+  &[data-open] {
+    display: block;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (width >= 48rem) {
+    display: none !important;
+  }
+}
+
+.menu-shade {
+  height: 100dvh;
+  background: rgb(20 14 10 / 0.5);
+  transition:
+    opacity 0.35s,
+    display 0.35s allow-discrete;
+}
+
+.mobile-menu {
+  max-height: calc(100dvh - var(--menu-top, 0px));
+  padding: calc(var(--header-h) + 14px) 20px 26px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--color-forest);
+  clip-path: inset(0 0 0 0 round 0 0 28px 28px);
+  transition:
+    opacity 0.25s,
+    display 0.25s allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu {
+    animation: menu-unroll 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .menu-item {
+    animation: menu-item 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(80ms + var(--turn) * 60ms);
+  }
+}
+
+@keyframes menu-unroll {
+  from {
+    clip-path: inset(0 0 70% 0 round 0 0 28px 28px);
+  }
+}
+
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* The sun that rises and smiles, see ComingSoon.tsx. Without motion it is simply there. */
+.sun {
+  .sun-rays,
+  .sun-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sun-smile {
+    stroke-dasharray: 1 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sun-rise {
+      animation: sun-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .sun-rays {
+      animation:
+        sun-rays-in 0.6s ease-out 0.6s backwards,
+        sun-rays 40s linear 0.6s infinite;
+    }
+
+    .sun-eyes {
+      animation:
+        sun-eyes-open 0.3s ease-out 0.8s backwards,
+        sun-blink 4.5s 2.4s infinite;
+    }
+
+    .sun-smile {
+      animation: sun-smile 0.6s cubic-bezier(0.4, 0, 0.2, 1) 1.05s backwards;
+    }
+  }
+}
+
+@keyframes sun-rise {
+  from {
+    transform: translateY(86px);
+  }
+}
+
+@keyframes sun-rays-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes sun-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sun-eyes-open {
+  from {
+    scale: 1 0.08;
+  }
+}
+
+@keyframes sun-blink {
+  0%,
+  5%,
+  100% {
+    transform: none;
+  }
+
+  2.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes sun-smile {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Page for addresses that do not exist, see not-found.tsx. */
+.lost {
+  /* Letter size of the 404. Its digits are 0.63 as high. */
+  --number: clamp(170px, 50vw, 400px);
+  --cloud-w: max(1300px, 111vw);
+  --scene: calc(var(--header-h) + var(--number) * 0.86 + 110px);
+}
+
+.lost-scene {
+  position: relative;
+  height: var(--scene);
+  background: linear-gradient(#15478a, #222736);
+  /* Without this the straight end of the photo shows between the clouds. */
+  mask-image: linear-gradient(#000 calc(100% - 130px), transparent);
+}
+
+.lost-number {
+  position: absolute;
+  inset: calc(var(--header-h) + 14px) 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.03em;
+  height: calc(var(--number) * 0.8);
+  color: var(--color-ivory);
+  font: 700 var(--number) / 0.8 var(--font-serif);
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 6px 30px rgb(16 30 40 / 0.45);
+
+  > img {
+    width: auto;
+    height: 0.76em;
+    filter: drop-shadow(0 14px 18px rgb(16 30 40 / 0.45));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > img {
+      animation: hero-float 5s ease-in-out infinite alternate;
+    }
+  }
+}
+
+/* The front clouds of the hero. Their edge covers the end of the photo, and further down they have the
+   colour of the page. */
+.lost-clouds {
+  position: absolute;
+  top: calc(var(--scene) - var(--cloud-w) * 0.17);
+  left: 0;
+  z-index: 0;
+  width: calc(100% + var(--cloud-w));
+  height: calc(var(--cloud-w) * 960 / 2048);
+  background: image-set(
+      url("/images/clouds/front.avif") type("image/avif"),
+      url("/images/clouds/front.webp") type("image/webp")
+    )
+    0 0 / var(--cloud-w) 100% repeat-x;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cloud-drift 140s linear infinite;
+  }
+}
+
+/* See PictureRetry.tsx. */
+img[data-broken] {
+  visibility: hidden;
+}
+
+/* Holds the place of a picture, see Skeleton.tsx. */
+.skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: #e0d6c3;
+  pointer-events: none;
+
+  &[data-soft] {
+    background: radial-gradient(
+      closest-side,
+      rgb(255 250 240 / 0.55),
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: skeleton-pulse 1.5s ease-in-out infinite alternate;
+  }
+
+  /* Nothing would ever take it away. */
+  @media (scripting: none) {
+    display: none;
+  }
+
+  &[data-state="ready"] {
+    display: none;
+  }
+
+  /* A small mountain. It is part of this file, so it is there even if nothing else loads. */
+  &[data-state="failed"] {
+    z-index: 1;
+    animation: none;
+    background: #e9dfcd
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40' fill='none' stroke='%231b2e21' stroke-opacity='.45' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 37 23 8l10 14 7-9 21 24ZM16 18l7 5 6-6'/%3E%3C/svg%3E")
+      50% 50% / min(46%, 90px) auto no-repeat;
+  }
+
+  /* The packs stand in a column without a width. */
+  .hero-pack > & {
+    inset: 0 auto 0 50%;
+    width: calc(var(--pack-h) * 0.6);
+    border-radius: 20px;
+    translate: -50%;
+  }
+}
+
+@keyframes skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
   }
 }
 
@@ -369,6 +936,36 @@ body {
   --travel: calc(var(--stage) + var(--cloud-w) * 0.34);
 }
 
+/* The pinned picture. Safari on iPhones shows the page behind its bar only while nothing pinned touches
+   that edge, so on phones the picture ends earlier: by the height of the green line above the header (36px),
+   which pushes it down at the top of the page, and a little more. It fades into the colour of the
+   clouds, which also lies below it, so the end cannot be seen. */
+.hero-stage {
+  --gap: 0px;
+  height: calc(var(--stage) - var(--gap));
+  margin-bottom: var(--gap);
+
+  @media (width < 48rem) {
+    --gap: 52px;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 80px;
+      background: linear-gradient(transparent, #ccd1cb);
+      pointer-events: none;
+    }
+  }
+}
+
+@media (width < 48rem) {
+  .hero-scene {
+    background: linear-gradient(#ccd1cb, #ccd1cb) 0 0 / 100%
+      calc(var(--stage) + 200px) no-repeat;
+  }
+}
+
 /* The packs that take turns in front of the mountains, see HeroPacks.tsx. */
 .hero-packs {
   /* Height of the middle pack, by screen width on phones and tablets and by screen height on wider
@@ -467,8 +1064,20 @@ body {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% + var(--cloud-w));
-  background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
+  opacity: 0;
   animation: cloud-drift var(--time) linear infinite;
+
+  /* Set by Hero.tsx once the photo of the mountains is there. */
+  [data-clouds] & {
+    background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
+    opacity: 1;
+    transition: opacity 0.8s;
+  }
+
+  @media (scripting: none) {
+    background: var(--image) 0 0 / var(--cloud-w) 100% repeat-x;
+    opacity: 1;
+  }
 }
 
 /* Runs beside the page's own work, so the clouds never fall behind the finger or the mouse wheel. */
@@ -512,7 +1121,10 @@ body {
 
 /* --lag: positive trails behind the scroll (far away), negative races ahead (close by). */
 .cloud-far {
-  --image: url("/images/clouds/far.webp");
+  --image: image-set(
+    url("/images/clouds/far.avif") type("image/avif"),
+    url("/images/clouds/far.webp") type("image/webp")
+  );
   --ratio: 620 / 2048;
   --lag: 0.32;
   --time: 260s;
@@ -525,7 +1137,10 @@ body {
 }
 
 .cloud-mid {
-  --image: url("/images/clouds/mid.webp");
+  --image: image-set(
+    url("/images/clouds/mid.avif") type("image/avif"),
+    url("/images/clouds/mid.webp") type("image/webp")
+  );
   --ratio: 700 / 2048;
   --lag: 0.15;
   --time: 190s;
@@ -537,7 +1152,10 @@ body {
 }
 
 .cloud-front {
-  --image: url("/images/clouds/front.webp");
+  --image: image-set(
+    url("/images/clouds/front.avif") type("image/avif"),
+    url("/images/clouds/front.webp") type("image/webp")
+  );
   --ratio: 960 / 2048;
   --lag: 0;
   --time: 140s;
@@ -545,7 +1163,10 @@ body {
 }
 
 .cloud-near {
-  --image: url("/images/clouds/near.webp");
+  --image: image-set(
+    url("/images/clouds/near.avif") type("image/avif"),
+    url("/images/clouds/near.webp") type("image/webp")
+  );
   --ratio: 760 / 2048;
   --lag: -0.85;
   --time: 95s;

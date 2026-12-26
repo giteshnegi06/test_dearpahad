@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountTitle } from "@/components/AccountParts";
+import { AccountPageSkeleton } from "@/components/AccountSkeleton";
 import AddressCard from "@/components/AddressCard";
 import DetailsForm from "@/components/DetailsForm";
 import { getMember } from "@/server/customer";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "My profile | Dear Pahad" };
 
 export default function ProfilePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<AccountPageSkeleton />}>
       <Profile />
     </Suspense>
   );

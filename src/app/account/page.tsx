@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { NoOrders, SampleNote } from "@/components/AccountParts";
+import { AccountPageSkeleton } from "@/components/AccountSkeleton";
 import { textButton } from "@/components/formStyles";
 import { BoxIcon, TruckIcon } from "@/components/icons";
 import OrderCard from "@/components/OrderCard";
@@ -11,7 +12,7 @@ import { getOrders, showsSamples } from "@/server/orders";
 
 export default function DashboardPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<AccountPageSkeleton />}>
       <Dashboard />
     </Suspense>
   );

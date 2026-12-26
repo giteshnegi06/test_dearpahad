@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useTransition } from "react";
 import { logOut } from "@/app/account/actions";
 import { showMobile } from "@/data/mobile";
-import { BoxIcon, HomeIcon, LogOutIcon, UserIcon } from "./icons";
+import { BoxIcon, HeartIcon, HomeIcon, LogOutIcon, UserIcon } from "./icons";
 
 const pages = [
   { label: "Dashboard", href: "/account", icon: <HomeIcon /> },
   { label: "My orders", href: "/account/orders", icon: <BoxIcon /> },
+  { label: "Wishlist", href: "/account/wishlist", icon: <HeartIcon /> },
   { label: "My profile", href: "/account/profile", icon: <UserIcon /> },
 ];
 
@@ -46,13 +47,13 @@ export default function AccountNav({ name, mobile }: AccountNavProps) {
 
       <div className="flex items-center gap-1 p-2 lg:flex-col lg:items-stretch lg:p-4 lg:pt-0">
         <nav aria-label="Account" className="min-w-0 flex-1">
-          <ul className="grid grid-cols-3 gap-1 lg:grid-cols-1 lg:gap-1.5">
+          <ul className="grid grid-cols-4 gap-0.5 sm:gap-1 lg:grid-cols-1 lg:gap-1.5">
             {pages.map(({ label, href, icon }) => (
               <li key={href}>
                 <Link
                   href={href}
                   aria-current={path === href ? "page" : undefined}
-                  className="flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-bold whitespace-nowrap text-umber transition-colors hover:bg-oat hover:text-forest aria-[current]:bg-forest aria-[current]:text-white sm:h-11 sm:flex-row sm:gap-2 sm:text-sm lg:h-12 lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px] [&_svg]:size-[18px] lg:[&_svg]:size-5"
+                  className="flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[clamp(9.5px,2.9vw,12px)] font-bold whitespace-nowrap text-umber transition-colors hover:bg-oat hover:text-forest aria-[current]:bg-forest aria-[current]:text-white sm:h-11 sm:flex-row sm:gap-2 sm:text-sm lg:h-12 lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px] [&_svg]:size-[18px] lg:[&_svg]:size-5"
                 >
                   {icon}
                   {label}
@@ -65,7 +66,7 @@ export default function AccountNav({ name, mobile }: AccountNavProps) {
           type="button"
           disabled={leaving}
           onClick={() => startLeaving(logOut)}
-          className="flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-2.5 text-xs font-bold whitespace-nowrap text-clay transition-colors hover:bg-oat disabled:opacity-60 sm:h-11 sm:flex-row sm:gap-2 sm:px-5 sm:text-sm lg:mt-2 lg:h-12 lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px] [&_svg]:size-[18px] lg:[&_svg]:size-5"
+          className="flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1.5 text-[clamp(9.5px,2.9vw,12px)] font-bold whitespace-nowrap text-clay transition-colors hover:bg-oat disabled:opacity-60 sm:h-11 sm:flex-row sm:gap-2 sm:px-3 md:px-5 sm:text-sm lg:mt-2 lg:h-12 lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px] [&_svg]:size-[18px] lg:[&_svg]:size-5"
         >
           <LogOutIcon />
           Log out

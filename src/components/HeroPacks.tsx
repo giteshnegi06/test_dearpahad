@@ -13,6 +13,7 @@ import {
 import { formatPrice } from "@/data/price";
 import { products } from "@/data/products";
 import { ArrowRightIcon } from "./icons";
+import Skeleton from "./Skeleton";
 
 /** How long a pack stays in the middle, in milliseconds. */
 const showFor = 5500;
@@ -181,6 +182,7 @@ export function HeroPacks({ ring }: { ring: PackRing }) {
           const offset =
             modulo(index - ring.turn + half, ringItems.length) - half;
           const distance = Math.abs(offset);
+          const startsInMiddle = index === 0;
           const visible = distance <= lastVisible;
 
           return (
@@ -205,6 +207,7 @@ export function HeroPacks({ ring }: { ring: PackRing }) {
               }}
               className={`hero-pack ${visible ? "" : "pointer-events-none"}`}
             >
+              <Skeleton soft />
               <Image
                 src={image}
                 alt=""
@@ -212,6 +215,8 @@ export function HeroPacks({ ring }: { ring: PackRing }) {
                 width={600}
                 height={900}
                 loading="eager"
+                // The mountains and the first pack come first.
+                fetchPriority={startsInMiddle ? "auto" : "low"}
                 sizes="(max-width: 768px) 45vw, 380px"
                 draggable={false}
                 className="h-full w-auto max-w-none shrink-0"
