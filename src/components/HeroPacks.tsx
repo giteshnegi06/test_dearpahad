@@ -237,6 +237,10 @@ export function HeroPacks({ ring }: { ring: PackRing }) {
   );
 }
 
+/** The same glass as the card with the total in the cart: the packs and clouds pass behind it. */
+const glass =
+  "border border-white/80 bg-linear-to-b from-white/65 to-white/50 backdrop-blur-lg backdrop-saturate-150";
+
 type HeroPackInfoProps = {
   ring: PackRing;
   hidden: boolean;
@@ -261,7 +265,9 @@ export function HeroPackInfo({ ring, hidden }: HeroPackInfoProps) {
           onClick={() => ring.move(-1)}
           back
         />
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-full bg-ivory py-2 pr-2 pl-5 sm:gap-5 sm:pl-7 text-ink shadow-[0_8px_30px_rgb(27_46_33/0.22)] sm:w-[420px] sm:flex-none">
+        <div
+          className={`flex min-w-0 flex-1 items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 text-ink shadow-[0_12px_36px_rgb(27_46_33/0.22),inset_0_1px_0_white] sm:w-[420px] sm:flex-none sm:gap-5 sm:pl-7 ${glass}`}
+        >
           {/* All names lie on top of each other, so one can fade out while the next comes in. */}
           <div className="grid min-w-0">
             {products.map((product) => (
@@ -274,9 +280,9 @@ export function HeroPackInfo({ ring, hidden }: HeroPackInfoProps) {
                 <span className="block font-serif text-[clamp(16px,5.2vw,21px)] leading-[1.15] font-semibold lining-nums sm:text-2xl sm:leading-[1.15]">
                   {product.name}
                 </span>
-                <span className="block text-[13px] leading-[1.4] text-umber">
+                <span className="block text-[13px] leading-[1.4]">
                   {product.sizes[0].label} ·{" "}
-                  <span className="font-bold text-ink">
+                  <span className="font-bold">
                     {formatPrice(product.sizes[0].price)}
                   </span>
                 </span>
@@ -310,7 +316,7 @@ function TurnButton({ label, onClick, back = false }: TurnButtonProps) {
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ivory text-forest shadow-[0_4px_16px_rgb(27_46_33/0.2)] transition-colors hover:bg-forest hover:text-white max-sm:hidden [&_svg]:size-5 ${back ? "[&_svg]:rotate-180" : ""}`}
+      className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-forest shadow-[0_4px_16px_rgb(27_46_33/0.2),inset_0_1px_0_white] transition-colors hover:bg-white max-sm:hidden [&_svg]:size-5 ${glass} ${back ? "[&_svg]:rotate-180" : ""}`}
     >
       <ArrowRightIcon />
     </button>

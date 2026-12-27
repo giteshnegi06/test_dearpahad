@@ -1034,7 +1034,11 @@ img[data-broken] {
 /* The name and price travel up with the clouds and are gone before they reach the pack's label. */
 .hero-pack-info {
   padding-bottom: 72px;
-  opacity: calc(1 - var(--p) * 4);
+
+  /* Each glass part fades by itself. Fading them together would switch off the blur behind them. */
+  > section > * {
+    opacity: calc(1 - var(--p) * 4);
+  }
 }
 
 .cloud-bank {
@@ -1079,7 +1083,7 @@ img[data-broken] {
       animation-range: 0px var(--travel);
     }
 
-    .hero-pack-info {
+    .hero-pack-info > section > * {
       opacity: 1;
       animation: info-leave linear both;
       animation-timeline: scroll(root block);
