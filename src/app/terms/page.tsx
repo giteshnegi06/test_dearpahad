@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
 import { getShopPolicy } from "@/server/shop";
+import { pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | Dear Pahad",
-  description:
-    "The terms for using the dearpahad website and buying from our shop, in plain words.",
-};
+export const metadata = pageMeta(
+  "/terms",
+  "Terms & Conditions | Dear Pahad",
+  "The terms for using the dearpahad website and buying from our shop, in plain words.",
+);
 
 export default async function TermsPage() {
   const { payments } = await getShopPolicy();

@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Breadcrumb from "@/components/Breadcrumb";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ProductCatalog, { CatalogView } from "@/components/ProductCatalog";
+import { pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "Shop all products | Dear Pahad",
-  description:
-    "Explore dearpahad’s Himalayan pantry, from ghee and herbal oil to nuts, grains and pulses.",
-};
+export const metadata = pageMeta(
+  "/shop",
+  "Shop Himalayan Food & Herbal Oil Online | Dear Pahad",
+  "Walnuts, A2 Gir cow ghee, pahadi rajma, kodo millet flour and apricot oil from the Himalayas. Delivered across India, cash on delivery available.",
+);
 
 export default function ShopPage() {
   return (

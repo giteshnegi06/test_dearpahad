@@ -7,6 +7,7 @@ import MoreProducts from "@/components/MoreProducts";
 import Navbar from "@/components/Navbar";
 import ProductDetails from "@/components/ProductDetails";
 import ProductOverview from "@/components/ProductOverview";
+import { pageMeta, productData, productMeta } from "@/data/seo";
 import { getProductSeo, getShop } from "@/server/shop";
 
 // Every product page is a finished static file. An unknown address waits for its result, which
@@ -22,22 +23,24 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/shop/[slug]">): Promise<Metadata> {
-  const { seo } = await getProductSeo((await params).slug);
-  if (!seo) return { title: "Product not found | Dear Pahad" };
-  const { title, description, image, canonical } = seo;
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: { title, description, url: canonical, images: image ?? [] },
-  };
+  const { slug } = await params;
+  const [{ products, config }, { seo }] = await Promise.all([
+    getShop(),
+    getProductSeo(slug),
+  ]);
+  const product = products.find((product) => product.slug === slug);
+  if (!seo || !product) return { title: "Product not found | Dear Pahad" };
+  const { title, description } = productMeta(product, seo, config);
+  // The photo of the pack has a background. The cut-out one would stand on black in some previews.
+  const image = product.photos[0]?.src ?? seo.image ?? undefined;
+  return pageMeta(`/shop/${slug}`, title, description, image);
 }
 
 export default async function ProductPage({
   params,
 }: PageProps<"/shop/[slug]">) {
   const { slug } = await params;
-  const [{ products }, { seo, movedTo }] = await Promise.all([
+  const [{ products, config }, { seo, movedTo }] = await Promise.all([
     getShop(),
     getProductSeo(slug),
   ]);
@@ -49,7 +52,7 @@ export default async function ProductPage({
     <>
       <AnnouncementBar />
       <Navbar />
-      {seo && <JsonLd data={seo.jsonLd} />}
+      {seo && <JsonLd data={productData(seo.jsonLd, slug, config)} />}
       {/* The key resets the quantity and PIN code when the visitor moves to another product. */}
       <main key={product.slug}>
         <ProductOverview product={product} />

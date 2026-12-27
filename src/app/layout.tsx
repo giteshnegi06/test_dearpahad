@@ -10,6 +10,7 @@ import PictureRetry from "@/components/PictureRetry";
 import ScrollBar from "@/components/ScrollBar";
 import SmoothScroll from "@/components/SmoothScroll";
 import { siteUrl } from "@/data/env";
+import { organization, website } from "@/data/seo";
 import { getShop } from "@/server/shop";
 import StoreProvider from "@/store/StoreProvider";
 import "./globals.css";
@@ -55,14 +56,6 @@ const ignoreExtensions = `(() => {
   addEventListener("load", () => setTimeout(() => observer.disconnect(), 3000));
 })()`;
 
-const organization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "dearpahad",
-  url: siteUrl,
-  logo: `${siteUrl}/images/logo-primary-hd.svg`,
-};
-
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const shop = await getShop();
 
@@ -78,7 +71,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {process.env.NODE_ENV === "development" && (
           <script dangerouslySetInnerHTML={{ __html: ignoreExtensions }} />
         )}
-        <JsonLd data={organization} />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [organization, website],
+          }}
+        />
         <StoreProvider shop={shop}>
           {children}
           <Extra>

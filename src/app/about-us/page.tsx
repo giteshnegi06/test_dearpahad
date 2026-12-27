@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import FarmersSection from "@/components/FarmersSection";
 import Footer from "@/components/Footer";
 import MoreProducts from "@/components/MoreProducts";
 import Navbar from "@/components/Navbar";
+import { pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "About Us | Dear Pahad",
-  description:
-    "Pahad means mountain. Read why dearpahad brings Himalayan food to your kitchen, and how we keep it pure.",
-};
+export const metadata = pageMeta(
+  "/about-us",
+  "About Us | Dear Pahad",
+  "Pahad means mountain. Read why dearpahad brings Himalayan food to your kitchen, and how we keep it pure.",
+);
 
 const promises = [
   {

@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
 import TrackOrderForm from "@/components/orders/TrackOrderForm";
+import { careEmail } from "@/data/contact";
 import type { Policy } from "@/data/policies";
 import { getShopPolicy } from "@/server/shop";
+import { pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "Track Order | Dear Pahad",
-  description:
-    "Follow your dearpahad order from our shelf to your door, and see what each step means.",
-};
+export const metadata = pageMeta(
+  "/track-order",
+  "Track Order | Dear Pahad",
+  "Follow your dearpahad order from our shelf to your door, and see what each step means.",
+);
 
 const getSteps = (policy: Policy) => [
   {
@@ -59,7 +60,8 @@ export default async function TrackOrderPage() {
         <p>
           Couriers do not scan a parcel at every stop, so a day or two of
           silence is normal. If your parcel is later than the times in{" "}
-          <Link href="/shipping">Shipping &amp; Delivery</Link>, contact us with
+          <Link href="/shipping">Shipping &amp; Delivery</Link>,{" "}
+          <a href={`mailto:${careEmail}`}>email us</a> with
           your order number and we will ask the courier.
         </p>
       </HelpSection>
@@ -67,7 +69,8 @@ export default async function TrackOrderPage() {
       <HelpSection title="You cannot find your order number">
         <p>
           It is in the confirmation message we send right after you order. If
-          the message did not arrive, contact us with the mobile number you
+          the message did not arrive,{" "}
+          <a href={`mailto:${careEmail}`}>email us</a> with the mobile number you
           ordered with.
         </p>
       </HelpSection>

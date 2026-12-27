@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { shrinkPhoto } from "@/data/shrinkPhoto";
 import { errorText } from "@/store/api/api";
 import {
   useAddReturnPhotosMutation,
@@ -19,10 +20,19 @@ const legend = "mb-2 text-sm font-bold text-forest";
 const choice =
   "flex cursor-pointer items-center gap-3 text-[15px] leading-[1.4] font-semibold";
 
-type ReportFormProps = { order: Order; onClose: () => void };
+type ReportFormProps = {
+  order: Order;
+  onSent: () => void;
+  /** Without it the form has no "Close". */
+  onClose?: () => void;
+};
 
 /** Something is wrong with a delivered parcel: what, what the customer wants, and photos of it. */
-export default function ReportForm({ order, onClose }: ReportFormProps) {
+export default function ReportForm({
+  order,
+  onSent,
+  onClose,
+}: ReportFormProps) {
   /** Packs with a problem, by the id of their line. */
   const [chosen, setChosen] = useState<Record<string, number>>(
     order.items.length === 1 ? { [order.items[0].id]: 1 } : {},
@@ -32,7 +42,8 @@ export default function ReportForm({ order, onClose }: ReportFormProps) {
   const [report, { isLoading: isReporting }] = useReportProblemMutation();
   const [addPhotos, { isLoading: isUploading }] = useAddReturnPhotosMutation();
   const dispatch = useAppDispatch();
-  const busy = isReporting || isUploading;
+  const [isShrinking, setShrinking] = useState(false);
+  const busy = isReporting || isShrinking || isUploading;
 
   const send = async (form: FormData) => {
     const details = String(form.get("details")).trim();
@@ -55,8 +66,11 @@ export default function ReportForm({ order, onClose }: ReportFormProps) {
     if (!data) return setError(errorText(error));
 
     // The report itself is safe with us now, even if the photos fail.
-    const upload = photos.length
-      ? await addPhotos({ id: data.id, photos })
+    setShrinking(true);
+    const small = await Promise.all(photos.map(shrinkPhoto));
+    setShrinking(false);
+    const upload = small.length
+      ? await addPhotos({ id: data.id, photos: small })
       : undefined;
     dispatch(
       messageShown(
@@ -72,7 +86,7 @@ export default function ReportForm({ order, onClose }: ReportFormProps) {
             },
       ),
     );
-    onClose();
+    onSent();
   };
 
   return (
@@ -147,6 +161,7 @@ export default function ReportForm({ order, onClose }: ReportFormProps) {
           name="details"
           rows={3}
           maxLength={1000}
+          placeholder="For example: the jar arrived with a cracked lid."
           className="w-full rounded-xl border border-taupe bg-linen px-4 py-3 text-base font-medium text-ink outline-none transition-colors focus:border-forest"
         />
       </label>
@@ -231,9 +246,11 @@ export default function ReportForm({ order, onClose }: ReportFormProps) {
         >
           {busy ? "Sending…" : "Send report"}
         </button>
-        <button type="button" onClick={onClose} className={textButton}>
-          Close
-        </button>
+        {onClose && (
+          <button type="button" onClick={onClose} className={textButton}>
+            Close
+          </button>
+        )}
       </div>
     </form>
   );

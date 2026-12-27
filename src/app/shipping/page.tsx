@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
+import { careEmail } from "@/data/contact";
 import { formatPrice } from "@/data/price";
 import { getShopPolicy } from "@/server/shop";
+import { pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "Shipping & Delivery | Dear Pahad",
-  description:
-    "What delivery costs, how long it takes and what happens if a dearpahad parcel is late.",
-};
+export const metadata = pageMeta(
+  "/shipping",
+  "Shipping & Delivery | Dear Pahad",
+  "What delivery costs, how long it takes and what happens if a dearpahad parcel is late.",
+);
 
 export default async function ShippingPage() {
   const policy = await getShopPolicy();
@@ -82,7 +83,8 @@ export default async function ShippingPage() {
 
       <HelpSection title="Late or lost parcels">
         <p>
-          If your parcel is later than the times above, contact us with your
+          If your parcel is later than the times above,{" "}
+          <a href={`mailto:${careEmail}`}>email us</a> with your
           order number and we will follow it up with the courier. If it is lost,
           you choose: we send the order again while it is in stock, or we refund
           the full amount.

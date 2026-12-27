@@ -1,3 +1,4 @@
+import { careEmail } from "./contact";
 import type { Policy } from "./policies";
 import { formatPrice } from "./price";
 
@@ -163,8 +164,8 @@ export const getFaqGroups = (
     faqs: [
       {
         question: "What if my product arrives damaged or wrong?",
-        answer: `Tell us within ${policy.reportHours} hours of delivery: open the order in your account, choose “Report a problem” and add photos of the box and the product. You get a replacement or a refund.`,
-        link: returnsPage,
+        answer: `Tell us within ${policy.reportHours} hours of delivery with our report form, and add photos of the box and the product. You get a replacement or a refund.`,
+        link: { label: "Report a problem", href: "/support/report" },
       },
       {
         question: "Can I return food I do not like?",
@@ -194,7 +195,7 @@ export const getFaqGroups = (
       {
         question: "Why can I only add 10 of one pack?",
         answer:
-          "That is the most the cart takes of each size. If you need more, contact us before you order.",
+          `That is the most the cart takes of each size. If you need more, write to ${careEmail} before you order.`,
       },
     ],
   },

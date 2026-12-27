@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
 import { getShopPolicy } from "@/server/shop";
+import { careEmail } from "@/data/contact";
+import { pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "Returns & Refunds | Dear Pahad",
-  description:
-    "When dearpahad replaces or refunds a product, what to send us and how long a refund takes.",
-};
+export const metadata = pageMeta(
+  "/returns",
+  "Returns & Refunds | Dear Pahad",
+  "When dearpahad replaces or refunds a product, what to send us and how long a refund takes.",
+);
 
 export default async function ReturnsPage() {
   const policy = await getShopPolicy();
@@ -44,7 +45,9 @@ export default async function ReturnsPage() {
 
       <HelpSection title="How to tell us">
         <p>
-          Contact us within {policy.reportHours} hours of delivery and send:
+          Fill in our <Link href="/support/report">report form</Link> within{" "}
+          {policy.reportHours} hours of delivery, or email{" "}
+          <a href={`mailto:${careEmail}`}>{careEmail}</a>. We need:
         </p>
         <ul>
           <li>your order number</li>

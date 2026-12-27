@@ -203,7 +203,9 @@ export default function OrderDetails({ order }: { order: Order }) {
               }}
             />
           )}
-          {opened === "report" && <ReportForm order={order} onClose={close} />}
+          {opened === "report" && (
+            <ReportForm order={order} onSent={close} onClose={close} />
+          )}
         </section>
       ) : (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
@@ -250,7 +252,7 @@ const answers: Record<ReturnRequest["status"], string> = {
 };
 
 /** A problem the customer has reported, with our answer. */
-function Report({ request }: { request: ReturnRequest }) {
+export function Report({ request }: { request: ReturnRequest }) {
   const { status, outcome, replacementNumber } = request;
   return (
     <section className="flex flex-col gap-1.5 rounded-2xl bg-oat px-4 py-4 text-sm leading-[1.5] text-umber">

@@ -1,26 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
+import { careEmail } from "@/data/contact";
 import FooterBar from "./FooterBar";
 import { BankIcon, CashIcon, InstagramIcon, ThreadsIcon } from "./icons";
 import FooterScene from "./FooterScene";
 import RevealOnScroll from "./RevealOnScroll";
 
+/** Four rows at most in each group: a fifth makes the footer higher. */
 const linkGroups = [
   {
     title: "Explore",
     links: [
       { label: "Shop all", href: "/shop" },
       { label: "About Us", href: "/about-us" },
+      { label: "Journal", href: "/journal" },
       { label: "FAQs", href: "/faqs" },
     ],
   },
   {
     title: "Help",
     links: [
+      { label: "Customer Support", href: "/support" },
       { label: "Track Order", href: "/track-order" },
       { label: "Shipping & Delivery", href: "/shipping" },
       { label: "Returns & Refunds", href: "/returns" },
-      { label: "Terms & Conditions", href: "/terms" },
     ],
   },
 ];
@@ -59,14 +62,24 @@ const paymentLabels = [
 const paymentBadge =
   "flex h-[25px] items-center justify-center rounded-[5px] border border-black/10 bg-white sm:h-[30px]";
 
+/** The invisible edge makes these small links easier to tap. */
+const barLink =
+  "relative underline-offset-4 before:absolute before:-inset-x-1 before:-inset-y-2 hover:underline";
+
 export default function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-[#f1e7db] text-[#4a3728]">
-      <RevealOnScroll className="footer-content page-container flex flex-col gap-9 pt-12 pb-10 md:flex-row md:justify-between lg:pt-14 lg:pb-12">
+      <RevealOnScroll className="footer-content page-container flex flex-col gap-9 pt-[34px] pb-[26px] md:flex-row md:justify-between lg:pt-[42px] lg:pb-[34px]">
         <div className="flex flex-col gap-5">
           <p className="max-w-[300px] font-serif text-[30px] leading-[1.1] font-semibold text-forest lg:text-[36px]">
             A little piece of the mountains.
           </p>
+          <a
+            href={`mailto:${careEmail}`}
+            className="-my-2 self-start text-base leading-[1.5] font-semibold text-forest underline decoration-[#c8bfb0] underline-offset-4 transition-colors hover:text-clay"
+          >
+            {careEmail}
+          </a>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center md:flex-col md:items-start lg:flex-row lg:items-center">
             {/* Not a form yet: without a mailing service, submitting would put the address in the page URL. */}
             <div className="flex w-full items-stretch overflow-clip rounded-full border border-[#c8bfb0] bg-white focus-within:border-ink sm:w-[300px]">
@@ -150,8 +163,17 @@ export default function Footer() {
       {/* The bar lies over the drawing, which shows through a little. */}
       <FooterBar>
         <div className="page-container flex min-h-[50px] flex-col items-center justify-between gap-x-4 gap-y-2 py-2.5 lg:flex-row lg:py-2">
-          <p className="text-xs leading-[normal] font-medium text-cream sm:text-[13px]">
+          <p className="text-[clamp(10px,3.2vw,12px)] leading-[normal] font-medium whitespace-nowrap text-cream sm:text-[13px]">
             © 2026 dearpahad. All Rights Reserved.
+            <span className="ml-3 sm:ml-4">
+              <Link href="/terms" className={barLink}>
+                Terms
+              </Link>{" "}
+              ·{" "}
+              <Link href="/privacy" className={barLink}>
+                Privacy
+              </Link>
+            </span>
           </p>
           {/* On phones everything shrinks a little with the screen, so all six stay in one line. */}
           <ul

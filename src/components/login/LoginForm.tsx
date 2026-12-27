@@ -100,7 +100,11 @@ export default function LoginForm({
         <Link href="/terms" className={textButton}>
           Terms &amp; Conditions
         </Link>
-        .
+        . Our{" "}
+        <Link href="/privacy" className={textButton}>
+          Privacy Policy
+        </Link>{" "}
+        says how we use your data.
       </p>
     </form>
   );

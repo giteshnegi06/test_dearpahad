@@ -7,6 +7,13 @@ import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import PurestPicks from "@/components/PurestPicks";
 import WhyUs from "@/components/WhyUs";
+import { pageMeta } from "@/data/seo";
+
+export const metadata = pageMeta(
+  "/",
+  "Himalayan Products: Ghee, Walnuts & Rajma | Dear Pahad",
+  "Pahadi food from the Himalayas: A2 Gir cow ghee, walnuts, rajma, kodo millet flour and apricot oil. Every batch tested, delivered across India.",
+);
 
 export default function Home() {
   return (

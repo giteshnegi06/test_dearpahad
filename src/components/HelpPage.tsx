@@ -4,14 +4,17 @@ import { getPolicy } from "@/data/policies";
 import { getShop } from "@/server/shop";
 import AnnouncementBar from "./AnnouncementBar";
 import Breadcrumb from "./Breadcrumb";
+import CareContact from "./CareContact";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 
 const helpPages = [
+  { label: "Customer Support", href: "/support" },
   { label: "Track Order", href: "/track-order" },
   { label: "Shipping & Delivery", href: "/shipping" },
   { label: "Returns & Refunds", href: "/returns" },
   { label: "Terms & Conditions", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
   { label: "FAQs", href: "/faqs" },
 ];
 
@@ -20,6 +23,8 @@ type HelpPageProps = {
   href: string;
   /** Heading, if it is longer than the name in the list of help pages. */
   title?: string;
+  /** This page belongs under the one at `href`. */
+  isBelow?: boolean;
   intro: string;
   /** The answers most people come for, shown first. */
   facts?: { value: string; label: string }[];
@@ -30,12 +35,12 @@ type HelpPageProps = {
 export default async function HelpPage({
   href,
   title,
+  isBelow,
   intro,
   facts,
   children,
 }: HelpPageProps) {
   const { config } = await getShop();
-  const { customerCare } = config;
   const policy = getPolicy(config);
   const label = helpPages.find((page) => page.href === href)?.label ?? "Help";
 
@@ -47,8 +52,11 @@ export default async function HelpPage({
         <section className="bg-oat">
           <div className="page-container flex flex-col gap-6 pt-[19px] pb-10 lg:pb-14">
             <Breadcrumb
-              parents={[{ name: "Home", href: "/" }]}
-              current={label}
+              parents={[
+                { name: "Home", href: "/" },
+                ...(isBelow ? [{ name: label, href }] : []),
+              ]}
+              current={isBelow && title ? title : label}
             />
             <div className="flex flex-col gap-3">
               <h1 className="font-serif text-[40px] leading-[1.05] font-semibold text-forest sm:text-[56px]">
@@ -102,30 +110,12 @@ export default async function HelpPage({
 
             {children}
 
-            <HelpSection title="Talk to us">
-              {customerCare ? (
-                <p>
-                  {customerCare.businessName}, {customerCare.address}
-                  <br />
-                  Email{" "}
-                  <a href={`mailto:${customerCare.email}`}>
-                    {customerCare.email}
-                  </a>
-                  , phone{" "}
-                  <a href={`tel:${customerCare.phone.replace(/\s/g, "")}`}>
-                    {customerCare.phone}
-                  </a>
-                  <br />
-                  Grievance officer: {customerCare.grievanceOfficer}
-                </p>
-              ) : (
-                <p>
-                  Our customer care email, phone number, business address and
-                  grievance officer will be listed here before we start taking
-                  online orders.
-                </p>
-              )}
-            </HelpSection>
+            {/* The support page has them further up. */}
+            {href !== "/support" && (
+              <HelpSection title="Talk to us">
+                <CareContact care={config.customerCare} />
+              </HelpSection>
+            )}
 
             <p className="border-t border-taupe pt-5 text-[13px] text-umber">
               Last updated: {policy.updated}

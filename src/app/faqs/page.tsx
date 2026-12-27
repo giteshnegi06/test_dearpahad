@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import FaqItem from "@/components/FaqItem";
 import HelpPage from "@/components/HelpPage";
+import JsonLd from "@/components/JsonLd";
 import { getFaqGroups } from "@/data/faqs";
 import { getShopPolicy } from "@/server/shop";
+import { faqData, pageMeta } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "FAQs | Dear Pahad",
-  description:
-    "Answers about dearpahad products, orders, payment, delivery, refunds and your account.",
-};
+export const metadata = pageMeta(
+  "/faqs",
+  "FAQs | Dear Pahad",
+  "Answers about dearpahad products, orders, payment, delivery, refunds and your account.",
+);
 
 export default async function FaqsPage() {
   const faqGroups = getFaqGroups(await getShopPolicy());
@@ -19,6 +20,7 @@ export default async function FaqsPage() {
       title="Frequently asked questions"
       intro="What people ask before and after they order. Pick a topic, or read on."
     >
+      <JsonLd data={faqData(faqGroups.flatMap(({ faqs }) => faqs))} />
       <nav
         aria-label="Topics"
         className="mb-6 rounded-2xl bg-forest px-5 py-3 text-cream sm:px-8 sm:py-5"

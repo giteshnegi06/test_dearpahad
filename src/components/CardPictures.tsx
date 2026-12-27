@@ -108,7 +108,8 @@ export default function CardPictures({ product }: { product: Product }) {
         <div className="relative h-[91%] w-full">
           <Image
             src={image}
-            alt=""
+            // For picture search. Screen readers skip the whole link.
+            alt={name}
             fill
             sizes={sizes}
             className="object-contain transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"

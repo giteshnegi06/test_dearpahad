@@ -1,19 +1,29 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import Link from "next/link";
+import JsonLd from "./JsonLd";
 import { getProductFaqs } from "@/data/faqs";
+import { getArticle } from "@/data/journal";
+import { formatPrice } from "@/data/price";
+import { getProductGuide } from "@/data/productGuides";
+import { faqData } from "@/data/seo";
 import type { Product } from "@/data/products";
-import { getShopPolicy } from "@/server/shop";
+import { getShop, getShopPolicy } from "@/server/shop";
+import type { ReactNode } from "react";
 
 export default async function ProductDetails({
   product,
 }: {
   product: Product;
 }) {
-  const productFaqs = getProductFaqs(await getShopPolicy());
+  const [policy, { config }] = await Promise.all([getShopPolicy(), getShop()]);
   const { name, localName, category, sizes, description, usage } = product;
+  const guide = getProductGuide(product.slug);
+  const article = guide && getArticle(guide.article);
+  const productFaqs = [...(guide?.faqs ?? []), ...getProductFaqs(policy)];
   const facts = [
     { label: "Product", value: name },
     ...(localName ? [{ label: "Local name", value: localName }] : []),
+    ...(guide?.facts ?? []),
     { label: "Category", value: category },
     {
       label: "Pack sizes",
@@ -24,6 +34,8 @@ export default async function ProductDetails({
 
   return (
     <section aria-labelledby="details-title" className="bg-linen">
+      {/* Only the questions about this product. The general ones are on the FAQs page. */}
+      {guide && <JsonLd data={faqData(guide.faqs)} />}
       <h2 id="details-title" className="sr-only">
         About {name}
       </h2>
@@ -31,10 +43,27 @@ export default async function ProductDetails({
         <div className="mx-auto max-w-[1056px]">
           <Panel title="Description" open>
             <p>{description}</p>
+            {guide?.about.map((text) => <p key={text}>{text}</p>)}
             <h4 className="text-sm leading-[1.22] font-bold text-forest">
               {usage.title}
             </h4>
             <p>{usage.text}</p>
+            {guide && (
+              <>
+                <h4 className="text-sm leading-[1.22] font-bold text-forest">
+                  How to keep it
+                </h4>
+                <p>{guide.storage}</p>
+              </>
+            )}
+            {article && (
+              <p>
+                Read more:{" "}
+                <Link href={`/journal/${article.slug}`} className={textLink}>
+                  {article.title}
+                </Link>
+              </p>
+            )}
           </Panel>
 
           <Panel title="Additional Information">
@@ -50,9 +79,56 @@ export default async function ProductDetails({
 
           {!product.notFood && (
             <Panel title="Nutrition">
-              <p>Nutrition details for this product will be added soon.</p>
+              {guide?.nutrition ? (
+                <>
+                  <p>
+                    Typical values for 100 g of {guide.nutrition.food}. They
+                    come from a public table, not from a test of our packs. The
+                    label on your pack is what counts.
+                  </p>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2">
+                    {guide.nutrition.values.map(({ label, value }) => (
+                      <div key={label} className="contents">
+                        <dt className="font-semibold text-forest">{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="text-[13px]">
+                    Source:{" "}
+                    <a href={guide.nutrition.source.url} className={textLink}>
+                      {guide.nutrition.source.name}
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <p>Nutrition details for this product will be added soon.</p>
+              )}
             </Panel>
           )}
+
+          <Panel title="Delivery & Returns">
+            <p>
+              Your parcel leaves us within {policy.dispatchDays} working days.
+              Most cities and towns take {policy.deliveryDays} working days
+              after that, hill districts and remote places{" "}
+              {policy.remoteDeliveryDays}. Shipping costs{" "}
+              {formatPrice(config.shippingFee)} and is free from{" "}
+              {formatPrice(policy.freeShippingFrom)}.
+            </p>
+            <p>
+              Damaged, spoiled, wrong or missing?{" "}
+              <Link href="/support/report" className={textLink}>
+                Tell us
+              </Link>{" "}
+              within {policy.reportHours} hours of delivery, and you get a
+              replacement or a refund. See{" "}
+              <Link href="/returns" className={textLink}>
+                Returns &amp; Refunds
+              </Link>
+              .
+            </p>
+          </Panel>
 
           <Panel title="FAQs">
             {productFaqs.map(({ question, answer }) => (
@@ -69,6 +145,9 @@ export default async function ProductDetails({
     </section>
   );
 }
+
+const textLink =
+  "font-semibold text-forest underline underline-offset-4 hover:text-clay";
 
 type PanelProps = { title: string; open?: boolean; children: ReactNode };
 
