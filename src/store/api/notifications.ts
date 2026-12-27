@@ -1,5 +1,5 @@
-import type { Notification, Page } from "../types";
-import { api, page } from "./api";
+import type { Notification, Page, Updates } from "../types";
+import { api, data, page } from "./api";
 
 export const notificationsApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -10,6 +10,10 @@ export const notificationsApi = api.injectEndpoints({
       query: (params) => ({ url: "/notifications", params }),
       transformResponse: page<Notification>,
       providesTags: ["Notification"],
+    }),
+    getUpdates: build.query<Updates, void>({
+      query: () => "/updates",
+      transformResponse: data<Updates>,
     }),
     getUnreadCount: build.query<number, void>({
       query: () => "/notifications/unread-count",

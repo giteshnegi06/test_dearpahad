@@ -96,6 +96,8 @@ export type ShopConfig = {
 
 /** Everything a visitor sees of the shop. */
 export type Shop = {
+  /** Another one means that something below has changed. */
+  version: string;
   products: Product[];
   categories: Category[];
   config: ShopConfig;

@@ -3,7 +3,10 @@ import type { Shop } from "@/data/products";
 import { loadShop } from "@/data/shop";
 
 /** Loads products, stock and settings again. The pages start with those of the last build or refresh. */
-export const refreshShop = createAsyncThunk("shop/refresh", loadShop);
+export const refreshShop = createAsyncThunk(
+  "shop/refresh",
+  (version?: string) => loadShop(version),
+);
 
 const slice = createSlice({
   name: "shop",

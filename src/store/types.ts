@@ -179,4 +179,14 @@ export type Notification = {
   createdAt: string;
 };
 
+/** The marks and numbers that show whether anything of this person has changed. */
+export type Updates = {
+  orders: string;
+  unread: number;
+  newest: Pick<
+    Notification,
+    "id" | "title" | "body" | "link" | "createdAt"
+  > | null;
+};
+
 export type Page<T> = { items: T[]; total: number; pages: number };

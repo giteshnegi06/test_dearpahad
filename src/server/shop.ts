@@ -6,8 +6,9 @@ import type { Shop } from "@/data/products";
 import { loadShop } from "@/data/shop";
 
 /**
- * Products, categories and settings for the static pages. A change in the admin panel reaches them after
- * about a minute; open pages hear of it at once, see hooks/useLive.ts.
+ * Products, categories and settings for the static pages. After a change in the admin panel the API calls
+ * app/api/refresh, and they are built again. Without that call they follow within a minute. Open pages
+ * notice it themselves, see hooks/useLive.ts.
  */
 export async function getShop(): Promise<Shop> {
   "use cache";
@@ -37,7 +38,7 @@ export async function getProductSeo(
   cacheLife({ stale: 300, revalidate: 60, expire: 86_400 });
   cacheTag("shop");
   const response = await fetch(
-    `${apiUrl}/products/${encodeURIComponent(slug)}`,
+    `${apiUrl}/products/${encodeURIComponent(slug)}?at=${Date.now()}`,
   );
   const answer = await response.json();
   if (response.ok) return { seo: answer.data.seo };

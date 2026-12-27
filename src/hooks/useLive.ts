@@ -1,96 +1,73 @@
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import type { Socket } from "socket.io-client";
-import { apiOrigin } from "@/data/env";
-import { api, refreshTokens } from "@/store/api/api";
+import { poll } from "@/data/poll";
+import { shopVersion } from "@/data/shop";
+import { api } from "@/store/api/api";
 import { notificationsApi } from "@/store/api/notifications";
 import { useAppDispatch, useAppSelector, useAppStore } from "@/store/hooks";
 import { messageShown } from "@/store/slices/messages";
 import { refreshShop } from "@/store/slices/shop";
-import type { Notification } from "@/store/types";
+import type { Updates } from "@/store/types";
 
 /**
- * Live connection to the API: stock and prices for everyone, orders and notifications for people who are
- * logged in. It carries only the news that something has changed; the data itself comes from the API.
+ * Keeps an open page up to date without a reload: stock, prices and texts for everyone, orders and
+ * notifications for people who are logged in. It only asks whether something has changed, and loads it then.
  */
 export function useLive() {
   const dispatch = useAppDispatch();
   const store = useAppStore();
-  const status = useAppSelector(({ session }) => session.status);
+  const router = useRouter();
+  const isMember = useAppSelector(({ session }) => session.status === "member");
 
   useEffect(() => {
-    if (status === "loading") return;
-    const isMember = status === "member";
-    let socket: Socket | undefined;
-    let stopped = false;
-    let shopTimer: ReturnType<typeof setTimeout> | undefined;
-
-    // Many visitors hear of a change at the same moment, so they do not all ask at once.
-    const shopChanged = (spread: number) => {
-      clearTimeout(shopTimer);
-      shopTimer = setTimeout(
-        () => void dispatch(refreshShop()),
-        100 + Math.random() * spread,
-      );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const isKnown = (version: string) =>
+      version === store.getState().shop.version;
+    const stop = poll(async () => {
+      if (isKnown(await shopVersion())) return;
+      // The shared answer can be a moment older than this page.
+      const version = await shopVersion(true);
+      if (isKnown(version)) return;
+      await dispatch(refreshShop(version)).unwrap();
+      // Parts that the server draws, once the API has told it of the change.
+      clearTimeout(timer);
+      timer = setTimeout(() => router.refresh(), 1500);
+    }, 3);
+    return () => {
+      stop();
+      clearTimeout(timer);
     };
+  }, [dispatch, store, router]);
 
-    const connect = async () => {
-      const { io } = await import("socket.io-client");
-      if (stopped) return;
-      socket = io(apiOrigin, {
-        transports: ["websocket"],
-        // Asked for at every connection, because the token changes.
-        auth: (send) =>
-          send(
-            isMember
-              ? { token: store.getState().session.token }
-              : { audience: "visitor" },
-          ),
-      });
-      socket.on("connect", () => {
-        // Whatever happened before, or while there was no connection.
-        shopChanged(0);
-        if (isMember)
-          dispatch(api.util.invalidateTags(["Order", "Return", "Notification"]));
-      });
-      socket.on("shop:changed", () => shopChanged(1500));
-      if (!isMember) return;
-
-      // After a refusal, or when the API ends the connection, socket.io does not try again by itself.
-      const renew = async () => {
-        if ((await refreshTokens(store)) === "ok" && !stopped)
-          socket?.connect();
-      };
-      socket.on("connect_error", (error) => {
-        if ("data" in error && error.data) void renew();
-      });
-      socket.on("disconnect", (reason) => {
-        if (reason === "io server disconnect") void renew();
-      });
-      socket.on("order:updated", () =>
-        dispatch(api.util.invalidateTags(["Order", "Return"])),
-      );
-      socket.on("notification:new", ({ title, body, link }: Notification) => {
-        dispatch(api.util.invalidateTags(["Notification", "Return"]));
-        dispatch(messageShown({ title, text: body, link: link ?? undefined }));
-      });
-      socket.on("notification:unread", ({ unread }: { unread: number }) => {
+  useEffect(() => {
+    if (!isMember) return;
+    let last: Updates | undefined;
+    return poll(async () => {
+      const before = last;
+      const now = await dispatch(
+        notificationsApi.endpoints.getUpdates.initiate(undefined, {
+          forceRefetch: true,
+          subscribe: false,
+        }),
+      ).unwrap();
+      last = now;
+      if (now.unread !== before?.unread)
         dispatch(
           notificationsApi.util.upsertQueryData(
             "getUnreadCount",
             undefined,
-            unread,
+            now.unread,
           ),
         );
-      });
-    };
-
-    // The page itself comes first.
-    const start = setTimeout(() => void connect(), 800);
-    return () => {
-      stopped = true;
-      clearTimeout(start);
-      clearTimeout(shopTimer);
-      socket?.close();
-    };
-  }, [status, dispatch, store]);
+      if (!before) return;
+      if (now.orders !== before.orders)
+        dispatch(api.util.invalidateTags(["Order", "Return"]));
+      // A deleted one makes an older one the newest, which is no news.
+      if (now.newest && now.newest.createdAt > (before.newest?.createdAt ?? "")) {
+        const { title, body, link } = now.newest;
+        dispatch(api.util.invalidateTags(["Notification"]));
+        dispatch(messageShown({ title, text: body, link: link ?? undefined }));
+      }
+    }, 5);
+  }, [isMember, dispatch]);
 }
