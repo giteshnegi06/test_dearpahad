@@ -1504,6 +1504,31 @@ html:has(.cart-drawer[open], .filter-sheet[open], .login-popup[open]) {
       no-repeat;
 }
 
+/* The products fade out below the title, which has no background of its own. That would fade the sky too,
+   so the sky lies behind them and moves along. */
+.cart-scroll {
+  scroll-timeline: --cart block;
+  mask-image: linear-gradient(transparent 50px, #000 78px);
+}
+
+@supports (timeline-scope: --cart) {
+  .cart-body {
+    timeline-scope: --cart;
+  }
+
+  .cart-sky {
+    animation: cart-sky linear both;
+    animation-timeline: --cart;
+    animation-range: 0px 300px;
+  }
+}
+
+@keyframes cart-sky {
+  to {
+    transform: translateY(-300px);
+  }
+}
+
 /* The way to free delivery, see DeliveryRoad.tsx. --way goes from 0 to 1. The finish line stands before
    the end of the road, so the truck has room to park behind it. */
 .delivery-road {

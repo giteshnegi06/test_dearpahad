@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type UIEvent, useEffect, useRef, useState } from "react";
 import {
   addToCart,
   cartDialogId,
@@ -21,7 +21,11 @@ import Skeleton from "./Skeleton";
 /** Cart panel at the right edge. openCart() in data/cart.ts opens it from anywhere. */
 export default function CartDrawer() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const skyEndRef = useRef<HTMLSpanElement>(null);
   const [checkoutNote, setCheckoutNote] = useState(false);
+  const skyRef = useRef<HTMLDivElement>(null);
+  /** The clouds are about to reach the title and the cross, which are dark from then on. */
+  const [dark, setDark] = useState(false);
   const { lines, total } = useCart();
   const close = () => dialogRef.current?.close();
 
@@ -34,6 +38,24 @@ export default function CartDrawer() {
     window.addEventListener("popstate", close);
     return () => window.removeEventListener("popstate", close);
   }, []);
+
+  useEffect(() => {
+    const end = skyEndRef.current;
+    if (!end) return;
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setDark(entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0)),
+      { root: end.parentElement },
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, []);
+
+  // Browsers that can tie the sky to the scrolling do it in globals.css, see "cart-sky".
+  const moveSky = (event: UIEvent<HTMLDivElement>) => {
+    if (!skyRef.current || CSS.supports("timeline-scope: --cart")) return;
+    skyRef.current.style.transform = `translateY(${-event.currentTarget.scrollTop}px)`;
+  };
 
   return (
     <dialog
@@ -48,7 +70,9 @@ export default function CartDrawer() {
       className="cart-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[420px] overflow-hidden bg-cream text-ink shadow-[-12px_0_40px_rgb(27_46_33/0.25)]"
     >
       <div className="flex h-full flex-col">
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-clip">
+        <div
+          className={`cart-body relative flex min-h-0 flex-1 flex-col overflow-clip ${lines.length > 0 ? "[--sky-y:-56px]" : ""}`}
+        >
           <Image
             src="/images/footer/ridge.webp"
             alt=""
@@ -58,29 +82,42 @@ export default function CartDrawer() {
             className="pointer-events-none absolute bottom-0 left-1/2 w-[620px] max-w-none -translate-x-[62%] opacity-35"
           />
           <div
-            className={`relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 outline-none [scrollbar-width:none] sm:px-6 ${lines.length > 0 ? "pb-50 [--sky-y:-56px]" : "pb-6"}`}
+            ref={skyRef}
+            aria-hidden
+            className="cart-sky absolute inset-x-0 top-0 h-[300px]"
+          />
+          {/* No background: white over the mountains, dark as soon as the clouds come up. The light glow keeps
+                the dark letters readable on the last of the rocks. */}
+          <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-3 sm:px-6">
+            <h2
+              id="cart-title"
+              // Gets the focus on opening, else the cross would show a focus ring.
+              tabIndex={-1}
+              data-dark={dark || undefined}
+              className="outline-none font-serif text-[28px] leading-[1.2] font-semibold text-white transition-colors duration-300 text-shadow-[0_1px_8px_rgb(20_20_20/0.55)] data-dark:text-forest data-dark:[text-shadow:0_0_2px_#fffaf0,0_0_6px_#fffaf0,0_0_14px_#fffaf0]"
+            >
+              Your cart
+            </h2>
+            <button
+              type="button"
+              aria-label="Close cart"
+              data-dark={dark || undefined}
+              onClick={close}
+              className="-mr-1.5 flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/50 text-white transition-colors duration-300 data-dark:border-forest/70 data-dark:text-forest data-dark:[&_svg]:[filter:drop-shadow(0_0_2px_#fffaf0)_drop-shadow(0_0_5px_#fffaf0)] hover:border-white hover:bg-white hover:text-forest focus-visible:outline-white data-dark:focus-visible:outline-forest [&_svg]:size-[18px]"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          <div
+            onScroll={moveSky}
+            className={`cart-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 pt-16 outline-none [scrollbar-width:none] sm:px-6 ${lines.length > 0 ? "pb-50" : "pb-6"}`}
           >
-            <div
+            {/* When this reaches the top, the title and the cross turn dark. */}
+            <span
+              ref={skyEndRef}
               aria-hidden
-              className="cart-sky absolute inset-x-0 top-0 -z-10 h-[300px]"
+              className="absolute top-[calc(156px+var(--sky-y,0px))] h-px w-px"
             />
-            {/* Stays at the top while the rest scrolls, with the same piece of sky behind it. */}
-            <div className="cart-sky sticky top-0 z-10 -mx-5 flex shrink-0 items-center justify-between px-5 py-3 sm:-mx-6 sm:px-6">
-              <h2
-                id="cart-title"
-                className="font-serif text-[28px] leading-[1.2] font-semibold text-white"
-              >
-                Your cart
-              </h2>
-              <button
-                type="button"
-                aria-label="Close cart"
-                onClick={close}
-                className="-mr-1.5 flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/50 text-white transition-colors hover:border-white hover:bg-white hover:text-forest focus-visible:outline-white [&_svg]:size-[18px]"
-              >
-                <CloseIcon />
-              </button>
-            </div>
 
             {lines.length > 0 ? (
               <>
