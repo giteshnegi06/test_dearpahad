@@ -11,9 +11,10 @@ import {
   setQuantity,
   useCart,
 } from "@/data/cart";
-import { discountPercent, formatPrice, freeShippingFrom } from "@/data/price";
+import { discountPercent, formatPrice } from "@/data/price";
 import { type Product, products } from "@/data/products";
-import { CloseIcon, TrashIcon, TruckIcon } from "./icons";
+import DeliveryRoad from "./DeliveryRoad";
+import { CloseIcon, TrashIcon } from "./icons";
 import QuantityStepper from "./QuantityStepper";
 import Skeleton from "./Skeleton";
 
@@ -57,7 +58,7 @@ export default function CartDrawer() {
             className="pointer-events-none absolute bottom-0 left-1/2 w-[620px] max-w-none -translate-x-[62%] opacity-35"
           />
           <div
-            className={`relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 outline-none [scrollbar-width:none] sm:px-6 ${lines.length > 0 ? "pb-34" : "pb-6"}`}
+            className={`relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 outline-none [scrollbar-width:none] sm:px-6 ${lines.length > 0 ? "pb-50 [--sky-y:-56px]" : "pb-6"}`}
           >
             <div
               aria-hidden
@@ -83,8 +84,7 @@ export default function CartDrawer() {
 
             {lines.length > 0 ? (
               <>
-                <DeliveryProgress total={total} />
-                <ul className="mt-20 divide-y divide-sand border-b border-sand">
+                <ul className="mt-32 divide-y divide-sand border-b border-sand">
                   {lines.map((line) => (
                     <CartRow
                       key={`${line.product.slug} ${line.size.label}`}
@@ -132,10 +132,18 @@ export default function CartDrawer() {
           </div>
         </div>
 
+        {/* Mist behind the road on the card, so that no product shows right behind the truck. */}
+        {lines.length > 0 && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-[calc(max(12px,env(safe-area-inset-bottom))+72px)] h-30 bg-[linear-gradient(transparent,var(--color-cream)_45%_65%,transparent)]"
+          />
+        )}
         {/* Glass card: the products scroll through behind it. */}
         {lines.length > 0 && (
-          <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] rounded-[26px] border border-white/80 bg-linear-to-b from-white/65 to-white/50 px-4 pt-3.5 pb-3 shadow-[0_12px_36px_rgb(43_30_23/0.22),inset_0_1px_0_white] backdrop-blur-lg backdrop-saturate-150">
-            <div className="flex items-center justify-between gap-4">
+          <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] rounded-[26px] border border-white/80 bg-linear-to-b from-white/65 to-white/50 px-4 pt-3 pb-3 shadow-[0_12px_36px_rgb(43_30_23/0.22),inset_0_1px_0_white] backdrop-blur-lg backdrop-saturate-150">
+            <DeliveryRoad total={total} />
+            <div className="mt-2 flex items-center justify-between gap-4">
               <p className="shrink-0 pl-1">
                 <span className="block text-xs leading-[1.3] font-semibold text-umber">
                   Estimated total
@@ -166,56 +174,6 @@ export default function CartDrawer() {
         )}
       </div>
     </dialog>
-  );
-}
-
-function DeliveryProgress({ total }: { total: number }) {
-  const missing = Math.max(freeShippingFrom - total, 0);
-  const percent = Math.min((total / freeShippingFrom) * 100, 100);
-
-  return (
-    <div>
-      <p
-        role="status"
-        className="text-center text-[15px] leading-[1.4] font-semibold text-white"
-      >
-        {missing > 0 ? (
-          <>
-            Add <span className="text-[#ffd79a]">{formatPrice(missing)}</span>{" "}
-            more for free delivery
-          </>
-        ) : (
-          "You have unlocked free delivery!"
-        )}
-      </p>
-      <div className="mt-2 flex w-16 flex-col items-center text-[11px] leading-[1.3] font-bold text-white ml-auto">
-        {formatPrice(freeShippingFrom)}
-      </div>
-      <div className="relative my-1 flex h-9 items-center pr-8">
-        <div
-          role="progressbar"
-          aria-label="Progress to free delivery"
-          aria-valuemin={0}
-          aria-valuemax={freeShippingFrom}
-          aria-valuenow={Math.min(total, freeShippingFrom)}
-          aria-valuetext={`${formatPrice(total)} of ${formatPrice(freeShippingFrom)}`}
-          className="h-2 w-full overflow-hidden rounded-full bg-white/35"
-        >
-          <div
-            style={{ width: `${percent}%` }}
-            className="h-full rounded-full bg-[#ffd79a] transition-[width] duration-500 motion-reduce:transition-none"
-          />
-        </div>
-        <span
-          className={`absolute right-[14px] flex size-9 items-center justify-center rounded-full border-2 transition-colors duration-500 [&_svg]:size-[18px] ${missing > 0 ? "border-white bg-cream text-forest" : "border-[#ffd79a] bg-[#ffd79a] text-forest"}`}
-        >
-          <TruckIcon />
-        </span>
-      </div>
-      <p className="ml-auto w-16 text-center text-[11px] leading-[1.2] font-bold text-white text-shadow-[0_1px_3px_rgb(0_0_0/0.7)]">
-        Free delivery
-      </p>
-    </div>
   );
 }
 
