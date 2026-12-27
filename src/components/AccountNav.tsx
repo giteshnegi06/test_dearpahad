@@ -5,12 +5,11 @@ import { usePathname } from "next/navigation";
 import { useTransition } from "react";
 import { logOut } from "@/app/account/actions";
 import { showMobile } from "@/data/mobile";
-import { BoxIcon, HeartIcon, HomeIcon, LogOutIcon, UserIcon } from "./icons";
+import { BoxIcon, HomeIcon, LogOutIcon, UserIcon } from "./icons";
 
 const pages = [
   { label: "Dashboard", href: "/account", icon: <HomeIcon /> },
   { label: "My orders", href: "/account/orders", icon: <BoxIcon /> },
-  { label: "Wishlist", href: "/account/wishlist", icon: <HeartIcon /> },
   { label: "My profile", href: "/account/profile", icon: <UserIcon /> },
 ];
 
@@ -47,7 +46,7 @@ export default function AccountNav({ name, mobile }: AccountNavProps) {
 
       <div className="flex items-center gap-1 p-2 lg:flex-col lg:items-stretch lg:p-4 lg:pt-0">
         <nav aria-label="Account" className="min-w-0 flex-1">
-          <ul className="grid grid-cols-4 gap-0.5 sm:gap-1 lg:grid-cols-1 lg:gap-1.5">
+          <ul className="grid grid-cols-3 gap-0.5 sm:gap-1 lg:grid-cols-1 lg:gap-1.5">
             {pages.map(({ label, href, icon }) => (
               <li key={href}>
                 <Link
