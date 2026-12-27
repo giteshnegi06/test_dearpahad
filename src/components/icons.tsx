@@ -57,6 +57,14 @@ export function UserIcon() {
   );
 }
 
+export function BellIcon() {
+  return (
+    <Icon>
+      <path d="M10 2.5C6.9 2.5 5 4.9 5 7.6C5 11.6 3.2 13.2 3.2 14.2H16.8C16.8 13.2 15 11.6 15 7.6C15 4.9 13.1 2.5 10 2.5ZM8.2 16.8C8.6 17.4 9.2 17.7 10 17.7C10.8 17.7 11.4 17.4 11.8 16.8" />
+    </Icon>
+  );
+}
+
 export function HomeIcon() {
   return (
     <Icon>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import FaqItem from "@/components/FaqItem";
 import HelpPage from "@/components/HelpPage";
-import { faqGroups } from "@/data/faqs";
+import { getFaqGroups } from "@/data/faqs";
+import { getShopPolicy } from "@/server/shop";
 
 export const metadata: Metadata = {
   title: "FAQs | Dear Pahad",
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
     "Answers about dearpahad products, orders, payment, delivery, refunds and your account.",
 };
 
-export default function FaqsPage() {
+export default async function FaqsPage() {
+  const faqGroups = getFaqGroups(await getShopPolicy());
+
   return (
     <HelpPage
       href="/faqs"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
+import { getShopPolicy } from "@/server/shop";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | Dear Pahad",
@@ -8,7 +9,9 @@ export const metadata: Metadata = {
     "The terms for using the dearpahad website and buying from our shop, in plain words.",
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { payments } = await getShopPolicy();
+
   return (
     <HelpPage
       href="/terms"
@@ -50,7 +53,7 @@ export default function TermsPage() {
 
       <HelpSection title="Payment">
         <p>
-          You can pay by UPI, card, NetBanking or cash on delivery. Online
+          You can pay by {payments}. Online
           payments are handled by a payment provider. We do not see or store
           your card number or UPI PIN.
         </p>

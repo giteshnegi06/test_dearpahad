@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { toggleWish, useWishlist } from "@/data/wishlist";
+import { useToggleWish, useWishlist } from "@/hooks/useWishlist";
 import { heartPath } from "./icons";
 
 const sparks = [0, 60, 120, 180, 240, 300];
@@ -74,6 +74,7 @@ export default function WishButton({
   heartClassName,
 }: WishButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  const toggleWish = useToggleWish();
   const saved = useWishlist()?.includes(slug) ?? false;
   /** Set by a click only, so that hearts saved earlier do not play when the page opens. */
   const [played, setPlayed] = useState<"added" | "removed">();

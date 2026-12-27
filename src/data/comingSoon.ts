@@ -219,8 +219,10 @@ function findWords(typed: string[], words: string[]) {
 
 /** Every word that counts is in the product's names or category, small typing mistakes allowed. */
 export function isNamed(product: Product, search: string) {
-  const { name, localName = "", category, otherNames = "" } = product;
-  const names = split(`${name} ${localName} ${category} ${otherNames}`);
+  const { name, localName, category, searchKeywords } = product;
+  const names = split(
+    `${name} ${localName ?? ""} ${category} ${searchKeywords}`,
+  );
   const words = mainWords(search);
   // "Pure himalayan" fits everything we sell.
   return words.length === 0 || findWords(words, names) > 0;

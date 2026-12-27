@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { categories } from "@/data/products";
+import { useShop } from "@/hooks/useShop";
 import { BrushLine, ContourLines, StopSign, TrailPart } from "./MenuDrawings";
 
 /** Place in the row of things that come in one after the other. */
@@ -18,6 +18,7 @@ type MobileMenuProps = {
  * The account has its own icon in the header.
  */
 export default function MobileMenu({ links }: MobileMenuProps) {
+  const { categories } = useShop();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ComponentProps } from "react";
 import { findComingSoon, isNamed } from "@/data/comingSoon";
-import { categories, type Product, products } from "@/data/products";
+import type { Product } from "@/data/products";
+import { useShop } from "@/hooks/useShop";
 import ComingSoon from "./ComingSoon";
 import FilterSheet from "./FilterSheet";
 import { CheckIcon, CloseIcon } from "./icons";
@@ -57,7 +58,7 @@ function isDescribed({ intro }: Product, search: string) {
  * What a search is about: products on sale with that name, else one we do not sell yet, else products
  * whose text has the words. In this order, because the text of the ghee also speaks of rice and dal.
  */
-function searchProducts(search: string) {
+function searchProducts(products: Product[], search: string) {
   const named = products.filter((product) => isNamed(product, search));
   if (!search || named.length > 0)
     return { found: search ? named : products, soon: undefined };
@@ -74,13 +75,15 @@ export function CatalogView({
   sort = "featured",
   search = "",
 }: CatalogViewProps) {
+  const { products, categories } = useShop();
   // An unknown category or order in the address falls back to the full list.
   const active = categories.find(({ slug }) => slug === category);
   const order = sortOptions.some(({ value }) => value === sort)
     ? sort
     : "featured";
 
-  const { found, soon } = searchProducts(search);
+  const { found, soon } = searchProducts(products, search);
+  // filter() also makes a copy, which can be sorted.
   const shown = found.filter(
     ({ category }) => !active || category === active.name,
   );

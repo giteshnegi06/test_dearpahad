@@ -1,9 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { products } from "@/data/products";
-import { useWishlist } from "@/data/wishlist";
-import { AccountTitle, EmptyCard } from "./AccountParts";
+import { useShop } from "@/hooks/useShop";
+import { useWishlist } from "@/hooks/useWishlist";
+import { AccountTitle, EmptyCard } from "./account/AccountParts";
 import Notice from "./Notice";
 import ProductCard from "./ProductCard";
 
@@ -14,6 +14,7 @@ type WishlistViewProps = {
 
 /** The saved products. A card that is taken off fades away, then the others slide together. */
 export default function WishlistView({ inAccount = false }: WishlistViewProps) {
+  const { products } = useShop();
   const saved = useWishlist();
   const columns = inAccount ? "lg:[--cols:3] min-[1440px]:[--cols:4]" : "";
   /** The cards on the page: the saved ones and those still fading away. */

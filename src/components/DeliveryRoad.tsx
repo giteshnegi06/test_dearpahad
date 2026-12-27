@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { formatPrice, freeShippingFrom } from "@/data/price";
+import { formatPrice } from "@/data/price";
+import { useShop } from "@/hooks/useShop";
 
 /**
  * Progress to free delivery: a truck drives to the finish line while the cart fills, and parks behind
@@ -7,6 +8,7 @@ import { formatPrice, freeShippingFrom } from "@/data/price";
  * be positioned. The movement is in globals.css under "delivery-road".
  */
 export default function DeliveryRoad({ total }: { total: number }) {
+  const { freeShippingFrom } = useShop().config;
   const missing = Math.max(freeShippingFrom - total, 0);
   const done = missing === 0;
 
@@ -37,7 +39,7 @@ export default function DeliveryRoad({ total }: { total: number }) {
         aria-valuetext={`${formatPrice(total)} of ${formatPrice(freeShippingFrom)}`}
         data-done={done || undefined}
         style={
-          { "--way": Math.min(total / freeShippingFrom, 1) } as CSSProperties
+          { "--way": done ? 1 : total / freeShippingFrom } as CSSProperties
         }
         className="delivery-road"
       >

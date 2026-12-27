@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import { formatPrice } from "@/data/price";
-import { products } from "@/data/products";
+import { useShop } from "@/hooks/useShop";
 import { ArrowRightIcon } from "./icons";
 import Skeleton from "./Skeleton";
 
@@ -25,8 +25,15 @@ const arrivesAt = 0.62;
 /** A finger has to move this many pixels sideways to turn the packs. */
 const swipeDistance = 30;
 
-/** Every product twice: the ring then joins far outside the screen, where nobody sees a pack jump. */
-const ringItems = [...products, ...products];
+/**
+ * Every product at least twice: the ring then joins far outside the screen, where nobody sees a pack
+ * jump.
+ */
+const ringOf = <T,>(products: T[]) =>
+  Array.from(
+    { length: products.length && Math.max(2, Math.ceil(8 / products.length)) },
+    () => products,
+  ).flat();
 
 /** Packs further from the middle than this are off the screen. */
 const lastVisible = 2;
@@ -158,6 +165,7 @@ function HeroPack({ offset, turnTime, style, ...props }: HeroPackProps) {
 
 /** The packs in front of the mountains. HeroPackInfo holds the link for keyboards and screen readers. */
 export function HeroPacks({ ring }: { ring: PackRing }) {
+  const ringItems = ringOf(useShop().products);
   const touchX = useRef<number | null>(null);
 
   const onPointerDown = (event: PointerEvent) => {
@@ -236,6 +244,8 @@ type HeroPackInfoProps = {
 
 /** Name, price and link of the pack in the middle, lying on the clouds. */
 export function HeroPackInfo({ ring, hidden }: HeroPackInfoProps) {
+  const { products } = useShop();
+  if (products.length === 0) return null;
   const { slug, name } = products[modulo(ring.arrived, products.length)];
 
   return (

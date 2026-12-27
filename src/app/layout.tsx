@@ -3,10 +3,15 @@ import { Cormorant_Garamond, Manrope, Poppins } from "next/font/google";
 import CartDrawer from "@/components/CartDrawer";
 import Extra from "@/components/Extra";
 import FloatingCart from "@/components/FloatingCart";
-import LoginPopup from "@/components/LoginPopup";
+import JsonLd from "@/components/JsonLd";
+import LoginPopup from "@/components/login/LoginPopup";
+import Messages from "@/components/notifications/Messages";
 import PictureRetry from "@/components/PictureRetry";
 import ScrollBar from "@/components/ScrollBar";
 import SmoothScroll from "@/components/SmoothScroll";
+import { siteUrl } from "@/data/env";
+import { getShop } from "@/server/shop";
+import StoreProvider from "@/store/StoreProvider";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -30,6 +35,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Dear Pahad | Pure Himalayan Treasures for Daily Wellness",
   description:
     "Bringing the untouched purity, ancient traditions, and nourishing ingredients of the high Himalayas straight to your kitchen.",
@@ -49,7 +55,17 @@ const ignoreExtensions = `(() => {
   addEventListener("load", () => setTimeout(() => observer.disconnect(), 3000));
 })()`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "dearpahad",
+  url: siteUrl,
+  logo: `${siteUrl}/images/logo-primary-hd.svg`,
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const shop = await getShop();
+
   return (
     <html
       lang="en"
@@ -62,21 +78,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {process.env.NODE_ENV === "development" && (
           <script dangerouslySetInnerHTML={{ __html: ignoreExtensions }} />
         )}
-        {children}
-        <Extra>
-          <FloatingCart />
-        </Extra>
-        <Extra>
-          <CartDrawer />
-        </Extra>
-        <Extra>
-          <LoginPopup />
-        </Extra>
-        <Extra>
-          <ScrollBar />
-          <SmoothScroll />
-          <PictureRetry />
-        </Extra>
+        <JsonLd data={organization} />
+        <StoreProvider shop={shop}>
+          {children}
+          <Extra>
+            <FloatingCart />
+          </Extra>
+          <Extra>
+            <CartDrawer />
+          </Extra>
+          <Extra>
+            <Messages />
+          </Extra>
+          <Extra>
+            <LoginPopup />
+          </Extra>
+          <Extra>
+            <ScrollBar />
+            <SmoothScroll />
+            <PictureRetry />
+          </Extra>
+        </StoreProvider>
       </body>
     </html>
   );

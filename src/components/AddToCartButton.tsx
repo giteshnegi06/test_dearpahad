@@ -1,15 +1,16 @@
 "use client";
 
 import { type ComponentProps, useState } from "react";
-import { addToCart, maxQuantity } from "@/data/cart";
+import type { ProductSize } from "@/data/products";
+import { useCartActions } from "@/hooks/useCart";
 
 type AddToCartButtonProps = Omit<ComponentProps<"button">, "onClick"> & {
   slug: string;
-  size: string;
+  size: ProductSize;
   quantity?: number;
 };
 
-/** For a moment after the click the button says that the product is in the cart. */
+/** Adds a product to the cart, or says that it is sold out. For a moment after the click the button says that the product is in the cart. */
 export default function AddToCartButton({
   slug,
   size,
@@ -21,8 +22,11 @@ export default function AddToCartButton({
   /** The number of clicks restarts the animation with each one. */
   const [played, setPlayed] = useState({ clicks: 0, isFull: false });
 
+  const { addToCart } = useCartActions();
+  const { canBuy, maxQuantity } = size.availability;
+
   const onClick = () => {
-    const added = addToCart(slug, size, quantity);
+    const added = addToCart(slug, size.label, quantity);
     setPlayed(({ clicks }) => ({ clicks: clicks + 1, isFull: !added }));
   };
 
@@ -30,15 +34,16 @@ export default function AddToCartButton({
     <button
       {...props}
       type="button"
+      disabled={!canBuy}
       onClick={onClick}
-      className={`cart-add relative isolate overflow-hidden ${className}`}
+      className={`cart-add relative isolate overflow-hidden disabled:cursor-default disabled:opacity-55 ${className}`}
     >
       <span
         key={`label-${played.clicks}`}
         data-played={played.clicks > 0 || undefined}
         className="cart-add-label flex items-center justify-center gap-[inherit]"
       >
-        {children}
+        {canBuy ? children : "Sold out"}
       </span>
       {played.clicks > 0 && (
         <span

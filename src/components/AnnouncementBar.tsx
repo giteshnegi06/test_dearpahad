@@ -1,13 +1,21 @@
-import { TruckIcon } from "./icons";
+"use client";
 
-const messages = [
-  { text: "Free shipping on all orders above ₹1999", icon: <TruckIcon /> },
-  { text: "Directly sourced from the Himalayas" },
-  { text: "A little closer to home" },
-];
+import { formatPrice } from "@/data/price";
+import { useShop } from "@/hooks/useShop";
+import { TruckIcon } from "./icons";
 
 /** Top line of every page. The messages pass through one at a time, see globals.css. */
 export default function AnnouncementBar() {
+  const { freeShippingFrom } = useShop().config;
+  const messages = [
+    {
+      text: `Free shipping on orders of ${formatPrice(freeShippingFrom)} and above`,
+      icon: <TruckIcon />,
+    },
+    { text: "Directly sourced from the Himalayas" },
+    { text: "A little closer to home" },
+  ];
+
   return (
     <ul className="announcements grid overflow-hidden bg-forest py-2.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white sm:text-[13px]">
       {messages.map(({ text, icon }) => (

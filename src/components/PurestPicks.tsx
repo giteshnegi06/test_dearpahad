@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { purestPicks } from "@/data/products";
+import { getShop } from "@/server/shop";
 import ProductCard from "./ProductCard";
 
 // Sketches hug the section's corners, so they stay in place at any width or height.
@@ -14,7 +14,9 @@ const botanicals = [
   { file: "eastern-fern", width: 179.848, height: 175.412, className: "right-[44px] bottom-[-8px] origin-bottom-right" },
 ];
 
-export default function PurestPicks() {
+export default async function PurestPicks() {
+  const { products } = await getShop();
+
   return (
     <section
       aria-labelledby="picks-title"
@@ -50,7 +52,7 @@ export default function PurestPicks() {
         </div>
 
         <ul className="product-list w-full justify-center">
-          {purestPicks.map((product, index) => (
+          {products.slice(0, 6).map((product, index) => (
             <li
               key={product.slug}
               // Four, then five fill the row on wide screens, so another one would sit alone below them.

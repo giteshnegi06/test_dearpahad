@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { products } from "@/data/products";
+import { getShop } from "@/server/shop";
 import ProductCard from "./ProductCard";
 
 type MoreProductsProps = {
@@ -9,10 +9,11 @@ type MoreProductsProps = {
 };
 
 /** Products in one full row on wide screens. */
-export default function MoreProducts({
+export default async function MoreProducts({
   currentSlug,
   title = "More from the pantry",
 }: MoreProductsProps) {
+  const { products } = await getShop();
   const others = products
     .filter(({ slug }) => slug !== currentSlug)
     .slice(0, 5);

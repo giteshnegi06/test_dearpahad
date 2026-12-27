@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { customerCare, policy } from "@/data/policies";
+import { getPolicy } from "@/data/policies";
+import { getShop } from "@/server/shop";
 import AnnouncementBar from "./AnnouncementBar";
 import Breadcrumb from "./Breadcrumb";
 import Footer from "./Footer";
@@ -26,13 +27,16 @@ type HelpPageProps = {
 };
 
 /** Shared frame of the customer help pages. */
-export default function HelpPage({
+export default async function HelpPage({
   href,
   title,
   intro,
   facts,
   children,
 }: HelpPageProps) {
+  const { config } = await getShop();
+  const { customerCare } = config;
+  const policy = getPolicy(config);
   const label = helpPages.find((page) => page.href === href)?.label ?? "Help";
 
   return (

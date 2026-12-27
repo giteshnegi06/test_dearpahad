@@ -1,9 +1,15 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { productFaqs } from "@/data/faqs";
+import { getProductFaqs } from "@/data/faqs";
 import type { Product } from "@/data/products";
+import { getShopPolicy } from "@/server/shop";
 
-export default function ProductDetails({ product }: { product: Product }) {
+export default async function ProductDetails({
+  product,
+}: {
+  product: Product;
+}) {
+  const productFaqs = getProductFaqs(await getShopPolicy());
   const { name, localName, category, sizes, description, usage } = product;
   const facts = [
     { label: "Product", value: name },

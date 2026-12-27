@@ -1490,6 +1490,11 @@ body:has(.floating-cart) .hero-pack-info {
   }
 }
 
+/* The checkout shows the cart itself. */
+html:has(.checkout-page) .floating-cart-place {
+  display: none;
+}
+
 /* Cart panel and shop filter: slide in from the right and from below, over a dimmed page that does not scroll. */
 html:has(.cart-drawer[open], .filter-sheet[open], .login-popup[open]) {
   overflow: hidden;

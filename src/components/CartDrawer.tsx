@@ -2,35 +2,39 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type UIEvent, useEffect, useRef, useState } from "react";
 import {
-  addToCart,
   cartDialogId,
   type CartLine,
-  removeFromCart,
-  setQuantity,
   useCart,
-} from "@/data/cart";
-import { discountPercent, formatPrice } from "@/data/price";
-import { type Product, products } from "@/data/products";
+  useCartActions,
+} from "@/hooks/useCart";
+import { useShop } from "@/hooks/useShop";
+import { showDay } from "@/data/date";
+import { discountPercent, formatPrice, showPayments } from "@/data/price";
+import type { Product } from "@/data/products";
 import DeliveryRoad from "./DeliveryRoad";
 import { CloseIcon, TrashIcon } from "./icons";
 import QuantityStepper from "./QuantityStepper";
 import Skeleton from "./Skeleton";
 
-/** Cart panel at the right edge. openCart() in data/cart.ts opens it from anywhere. */
+/** Cart panel at the right edge. openCart() in hooks/useCart.ts opens it from anywhere. */
 export default function CartDrawer() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const skyEndRef = useRef<HTMLSpanElement>(null);
-  const [checkoutNote, setCheckoutNote] = useState(false);
+  const router = useRouter();
+  const { products, config } = useShop();
   const skyRef = useRef<HTMLDivElement>(null);
   /** The clouds are about to reach the title and the cross, which are dark from then on. */
   const [dark, setDark] = useState(false);
-  const { lines, total } = useCart();
+  const { lines, total, isAvailable } = useCart();
   const close = () => dialogRef.current?.close();
 
   const suggestions = products.filter(
-    ({ slug }) => !lines.some(({ product }) => product.slug === slug),
+    ({ slug, sizes }) =>
+      sizes[0].availability.canBuy &&
+      !lines.some(({ product }) => product.slug === slug),
   );
 
   useEffect(() => {
@@ -62,7 +66,6 @@ export default function CartDrawer() {
       ref={dialogRef}
       id={cartDialogId}
       aria-labelledby="cart-title"
-      onClose={() => setCheckoutNote(false)}
       // The panel's content fills the dialog, so only a click on the dimmed page lands on the dialog itself.
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
@@ -191,21 +194,24 @@ export default function CartDrawer() {
               </p>
               <button
                 type="button"
-                onClick={() => setCheckoutNote(true)}
-                className="h-12 max-w-[210px] flex-1 cursor-pointer rounded-full bg-forest text-[13px] font-bold tracking-[1.5px] text-white uppercase transition-colors hover:bg-moss"
+                disabled={!isAvailable}
+                onClick={() => {
+                  close();
+                  router.push("/checkout");
+                }}
+                className="h-12 max-w-[210px] flex-1 cursor-pointer rounded-full bg-forest text-[13px] font-bold tracking-[1.5px] text-white uppercase transition-colors hover:bg-moss disabled:cursor-default disabled:opacity-50"
               >
                 Buy now
               </button>
             </div>
-            {/* No checkout is connected yet. */}
             <p
               role="status"
               className="pt-2 text-center text-[13px] leading-[1.3] font-semibold text-forest empty:hidden"
             >
-              {checkoutNote && "Online checkout is coming soon."}
+              {!isAvailable && "Please change what is sold out first."}
             </p>
             <p className="pt-2 text-center text-[11px] leading-[1.4] font-medium text-umber">
-              UPI, card, NetBanking or cash on delivery
+              Pay by {showPayments(config.paymentMethods)}
             </p>
           </div>
         )}
@@ -224,7 +230,9 @@ function CartRow({
   onNavigate,
 }: CartRowProps) {
   const { slug, name, image } = product;
-  const { label, price, originalPrice } = size;
+  const { label, price, originalPrice, availability } = size;
+  const { canBuy, maxQuantity, shipsNow, expectedDate } = availability;
+  const { setQuantity, removeFromCart } = useCartActions();
 
   return (
     <li className="flex gap-3.5 py-4">
@@ -267,10 +275,24 @@ function CartRow({
             <TrashIcon />
           </button>
         </div>
+        {quantity > maxQuantity ? (
+          <p className="text-xs leading-[1.35] font-bold text-rust">
+            {canBuy ? `Only ${maxQuantity} left` : "Sold out"}
+          </p>
+        ) : (
+          quantity > shipsNow && (
+            <p className="text-xs leading-[1.35] font-bold text-clay">
+              {expectedDate
+                ? `Ships after ${showDay(expectedDate)}`
+                : "Ships as soon as new stock is here"}
+            </p>
+          )
+        )}
         <div className="flex items-center justify-between gap-2">
           <QuantityStepper
             label={`Quantity of ${name}, ${label}`}
             quantity={quantity}
+            max={maxQuantity}
             onChange={(next) => setQuantity(slug, label, next)}
             className="h-9 w-[104px] bg-linen"
           />
@@ -296,6 +318,7 @@ function Suggestion({ product, onNavigate }: SuggestionProps) {
   const { slug, name, sizes, image } = product;
   const { label, price, originalPrice } = sizes[0];
   const discount = discountPercent(sizes[0]);
+  const { addToCart } = useCartActions();
 
   return (
     <li className="flex w-[148px] shrink-0 snap-start flex-col gap-2 rounded-xl border border-sand bg-ivory p-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useWishlist } from "@/data/wishlist";
+import { useWishlist } from "@/hooks/useWishlist";
 import { HeartIcon } from "./icons";
 
 /** Heart icon of the header, with the number of saved products. */

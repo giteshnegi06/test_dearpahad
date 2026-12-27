@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useChosenSize } from "@/data/chosenSize";
 import { discountPercent, formatPrice } from "@/data/price";
 import type { Product } from "@/data/products";
+import { useProduct } from "@/hooks/useShop";
 import AddToCartButton from "./AddToCartButton";
 import CardPictures from "./CardPictures";
 import SizeSelect from "./SizeSelect";
@@ -15,11 +16,13 @@ import WishButton from "./WishButton";
  * The whole card therefore scales as one design, on phones too. Most text uses --t, which is the same on wide
  * cards but shrinks more slowly on narrow ones, so it stays readable there.
  */
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product: built }: { product: Product }) {
+  const product = useProduct(built) ?? built;
   const { slug, name, localName, category, sizes } = product;
   const [size, chooseSize] = useChosenSize(product);
   const { price, originalPrice } = size;
   const discount = discountPercent(size);
+  const { status, message } = size.availability;
 
   return (
     <div className="@container h-full">
@@ -53,6 +56,13 @@ export default function ProductCard({ product }: { product: Product }) {
             </Link>
           </h3>
 
+          {/* Sold out stands on the button. */}
+          {status !== "in_stock" && status !== "out_of_stock" && (
+            <p className="text-[calc(10*var(--t))] leading-[1.3] font-bold text-clay">
+              {message}
+            </p>
+          )}
+
           <div className="flex items-center justify-between gap-[calc(3*var(--u))] whitespace-nowrap">
             <p className="flex items-baseline gap-[calc(5*var(--u))] font-price leading-[1.2]">
               <span className="sr-only">Price</span>
@@ -78,7 +88,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <div className="flex items-center gap-[calc(6*var(--u))]">
             <AddToCartButton
               slug={slug}
-              size={size.label}
+              size={size}
               aria-label={`Add ${name}, ${size.label}, to cart`}
               className="flex h-[calc(34*var(--t))] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[calc(5*var(--u))] rounded-[calc(7*var(--u))] bg-forest text-[calc(11*var(--t))] leading-[1.2] font-bold whitespace-nowrap text-ivory transition-colors hover:bg-forest/85"
             >
@@ -89,7 +99,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 height={15}
                 className="size-[calc(15*var(--u))]"
               />
-              Add to cart
+              {status === "preorder" ? "Pre-order" : "Add to cart"}
             </AddToCartButton>
             <WishButton
               slug={slug}

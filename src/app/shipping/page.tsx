@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
-import { policy } from "@/data/policies";
-import { formatPrice, freeShippingFrom } from "@/data/price";
+import { formatPrice } from "@/data/price";
+import { getShopPolicy } from "@/server/shop";
 
 export const metadata: Metadata = {
   title: "Shipping & Delivery | Dear Pahad",
@@ -10,7 +10,9 @@ export const metadata: Metadata = {
     "What delivery costs, how long it takes and what happens if a dearpahad parcel is late.",
 };
 
-export default function ShippingPage() {
+export default async function ShippingPage() {
+  const policy = await getShopPolicy();
+
   return (
     <HelpPage
       href="/shipping"
@@ -18,7 +20,7 @@ export default function ShippingPage() {
       facts={[
         {
           value: "Free",
-          label: `delivery on orders of ${formatPrice(freeShippingFrom)} and above`,
+          label: `delivery on orders of ${formatPrice(policy.freeShippingFrom)} and above`,
         },
         {
           value: `${policy.dispatchDays} days`,
@@ -40,7 +42,7 @@ export default function ShippingPage() {
 
       <HelpSection title="What it costs">
         <p>
-          Orders of {formatPrice(freeShippingFrom)} and above ship free. For
+          Orders of {formatPrice(policy.freeShippingFrom)} and above ship free. For
           smaller orders, the delivery charge is shown at checkout before you
           pay.
         </p>

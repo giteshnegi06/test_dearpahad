@@ -1,6 +1,6 @@
 "use client";
 
-import { openCart, useCart } from "@/data/cart";
+import { openCart, useCart } from "@/hooks/useCart";
 import { CartIcon } from "./icons";
 
 /** Cart icon of the header, with the number of packs in the cart. */

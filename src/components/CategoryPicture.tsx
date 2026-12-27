@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { noPicture } from "@/data/products";
 import Skeleton from "./Skeleton";
 
 // Place of each artwork (public/images/categories) inside its circle, as a share of the circle's size.
@@ -15,6 +16,8 @@ const placements: Record<string, { width: string; left: string; top: string }> =
 type CategoryPictureProps = {
   /** The category's slug. */
   slug: string;
+  /** Without one the circle shows a plain background. */
+  image: string | null;
   /** Size and border of the circle. */
   className: string;
 };
@@ -22,8 +25,14 @@ type CategoryPictureProps = {
 /** Artwork of a category in a circle. It grows a little while the mouse is on the surrounding group. */
 export default function CategoryPicture({
   slug,
+  image,
   className,
 }: CategoryPictureProps) {
+  // Pictures uploaded in the admin panel fill the circle.
+  const placement = image?.endsWith(`/images/categories/${slug}.webp`)
+    ? placements[slug]
+    : undefined;
+
   return (
     <span
       className={`relative block aspect-square overflow-hidden rounded-full bg-[#e8e0d0] ${className}`}
@@ -31,13 +40,13 @@ export default function CategoryPicture({
       <Skeleton />
       <span className="absolute inset-0 block transition-transform duration-500 group-hover:scale-106">
         <Image
-          src={`/images/categories/${slug}.webp`}
+          src={image ?? noPicture}
           alt=""
           width={640}
           height={823}
           sizes="200px"
-          style={placements[slug]}
-          className="absolute h-auto w-full max-w-none"
+          style={placement}
+          className={`absolute max-w-none ${placement ? "h-auto w-full" : "inset-0 size-full object-cover"}`}
         />
       </span>
     </span>

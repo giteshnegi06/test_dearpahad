@@ -1,6 +1,3 @@
-/** Digits in a login code. */
-export const codeLength = 6;
-
 /** The 10 digits of an Indian mobile number, typed with or without +91 or 0 in front. Null if it is not one. */
 export function mobileNumber(text: string) {
   const digits = text

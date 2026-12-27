@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { openCart, useCart } from "@/data/cart";
+import { openCart, useCart } from "@/hooks/useCart";
 import { cartPlace } from "@/data/cartLift";
 import BackgroundVideo from "./BackgroundVideo";
 import { ArrowRightIcon } from "./icons";

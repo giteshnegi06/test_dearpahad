@@ -1,11 +1,11 @@
-import { maxQuantity } from "@/data/cart";
-
 const step =
   "flex h-full flex-1 cursor-pointer items-center justify-center transition-colors hover:bg-oat disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent";
 
 type QuantityStepperProps = {
   label: string;
   quantity: number;
+  /** Most packs one may buy right now. */
+  max: number;
   onChange: (quantity: number) => void;
   /** Width and height. */
   className: string;
@@ -14,6 +14,7 @@ type QuantityStepperProps = {
 export default function QuantityStepper({
   label,
   quantity,
+  max,
   onChange,
   className,
 }: QuantityStepperProps) {
@@ -38,7 +39,7 @@ export default function QuantityStepper({
       <button
         type="button"
         aria-label="Increase quantity"
-        disabled={quantity >= maxQuantity}
+        disabled={quantity >= max}
         onClick={() => onChange(quantity + 1)}
         className={`${step} pr-2`}
       >

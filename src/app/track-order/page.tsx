@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
-import TrackOrderForm from "@/components/TrackOrderForm";
-import { policy } from "@/data/policies";
+import TrackOrderForm from "@/components/orders/TrackOrderForm";
+import type { Policy } from "@/data/policies";
+import { getShopPolicy } from "@/server/shop";
 
 export const metadata: Metadata = {
   title: "Track Order | Dear Pahad",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     "Follow your dearpahad order from our shelf to your door, and see what each step means.",
 };
 
-const steps = [
+const getSteps = (policy: Policy) => [
   {
     title: "Order confirmed",
     text: "We have your order and send you its number.",
@@ -30,7 +31,9 @@ const steps = [
   { title: "Delivered", text: "A little piece of the mountains is yours." },
 ];
 
-export default function TrackOrderPage() {
+export default async function TrackOrderPage() {
+  const policy = await getShopPolicy();
+
   return (
     <HelpPage
       href="/track-order"
@@ -40,7 +43,7 @@ export default function TrackOrderPage() {
 
       <HelpSection title="What each step means">
         <ol className="mt-2 flex flex-col">
-          {steps.map(({ title, text }) => (
+          {getSteps(policy).map(({ title, text }) => (
             <li
               key={title}
               className="relative border-l border-taupe pb-6 pl-7! before:absolute before:top-1.5 before:-left-[7px] before:size-[13px] before:rounded-full before:border-2 before:border-forest before:bg-cream last:border-transparent last:pb-0 last:before:bg-forest"

@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { faqs } from "@/data/faqs";
+import { getFaqs } from "@/data/faqs";
+import { getShopPolicy } from "@/server/shop";
 import FaqItem from "./FaqItem";
 
-export default function FaqSection() {
+export default async function FaqSection() {
+  const faqs = getFaqs(await getShopPolicy());
+
   return (
     <section
       aria-labelledby="faq-title"

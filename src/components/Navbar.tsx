@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import AccountLink from "./AccountLink";
+import AccountLink from "./account/AccountLink";
 import CartButton from "./CartButton";
 import HeaderShell from "./HeaderShell";
 import { UserIcon } from "./icons";
 import MobileMenu from "./MobileMenu";
+import NotificationBell from "./notifications/NotificationBell";
 import SearchField from "./SearchField";
 import WishlistLink from "./WishlistLink";
 
@@ -83,6 +84,7 @@ export default function Navbar({ overlay = false }: NavbarProps) {
           >
             <UserIcon />
           </AccountLink>
+          <NotificationBell className={iconLink} />
           <WishlistLink className={iconLink} />
           <CartButton className={iconLink} />
         </div>

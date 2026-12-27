@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HelpPage, { HelpSection } from "@/components/HelpPage";
-import { policy } from "@/data/policies";
+import { getShopPolicy } from "@/server/shop";
 
 export const metadata: Metadata = {
   title: "Returns & Refunds | Dear Pahad",
@@ -9,7 +9,9 @@ export const metadata: Metadata = {
     "When dearpahad replaces or refunds a product, what to send us and how long a refund takes.",
 };
 
-export default function ReturnsPage() {
+export default async function ReturnsPage() {
+  const policy = await getShopPolicy();
+
   return (
     <HelpPage
       href="/returns"

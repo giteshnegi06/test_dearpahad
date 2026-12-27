@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useChosenSize } from "@/data/chosenSize";
 import { discountPercent, formatPrice } from "@/data/price";
-import { categories, type Product, type ProductSize } from "@/data/products";
+import type { Product, ProductSize } from "@/data/products";
+import { useProduct } from "@/hooks/useShop";
 import Breadcrumb from "./Breadcrumb";
 import DeliveryCheck from "./DeliveryCheck";
 import ProductGallery from "./ProductGallery";
@@ -11,12 +12,16 @@ import PurchaseButtons from "./PurchaseButtons";
 
 const badgeColors = ["bg-forest", "bg-rust", "bg-[#5a4436]"];
 
-export default function ProductOverview({ product }: { product: Product }) {
-  const { name, localName, category, sizes } = product;
+export default function ProductOverview({
+  product: built,
+}: {
+  product: Product;
+}) {
+  const product = useProduct(built) ?? built;
+  const { name, localName, category, categorySlug, sizes } = product;
   const [size, chooseSize] = useChosenSize(product);
   const { price, originalPrice } = size;
   const discount = discountPercent(size);
-  const categorySlug = categories.find((item) => item.name === category)?.slug;
 
   return (
     <section
@@ -104,7 +109,7 @@ export default function ProductOverview({ product }: { product: Product }) {
             </div>
           </fieldset>
 
-          <PurchaseButtons slug={product.slug} size={size.label} name={name} />
+          <PurchaseButtons slug={product.slug} size={size} name={name} />
           <DeliveryCheck />
         </div>
       </div>
@@ -163,6 +168,11 @@ function PackOption({ name, size, checked, onChoose }: PackOptionProps) {
           <s className="text-[13px] leading-[1.55] text-umber">
             {formatPrice(size.originalPrice)}
           </s>
+        )}
+        {!size.availability.canBuy && (
+          <span className="text-xs leading-[1.55] font-bold text-rust">
+            Sold out
+          </span>
         )}
       </span>
     </label>

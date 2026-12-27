@@ -1,6 +1,5 @@
-import { codeLength } from "./mobile";
-import { policy } from "./policies";
-import { formatPrice, freeShippingFrom } from "./price";
+import type { Policy } from "./policies";
+import { formatPrice } from "./price";
 
 export type Faq = {
   question: string;
@@ -27,15 +26,15 @@ const testing: Faq = {
     "Yes. Every batch goes through rigorous testing, so you can see the purity and not just believe it.",
 };
 
-const shipping: Faq = {
+const shipping = ({ freeShippingFrom }: Policy): Faq => ({
   question: "When is shipping free?",
   answer: `Shipping is free on orders of ${formatPrice(freeShippingFrom)} and above. For other orders, the shipping charge is shown at checkout.`,
-};
+});
 
-const payment: Faq = {
+const payment = ({ payments }: Policy): Faq => ({
   question: "How can I pay for my order?",
-  answer: "You can pay by UPI, card, NetBanking or cash on delivery.",
-};
+  answer: `You can pay by ${payments}.`,
+});
 
 const range: Faq = {
   question: "What can I buy from dearpahad?",
@@ -44,17 +43,17 @@ const range: Faq = {
 };
 
 /** Shown on the home page. */
-export const faqs: Faq[] = [
+export const getFaqs = (policy: Policy): Faq[] => [
   sourcing,
   range,
   purity,
   testing,
-  shipping,
-  payment,
+  shipping(policy),
+  payment(policy),
 ];
 
 /** Shown on every product page. */
-export const productFaqs: Faq[] = [sourcing, testing, shipping, payment];
+export const getProductFaqs = (policy: Policy): Faq[] => [sourcing, testing, shipping(policy), payment(policy)];
 
 const shippingPage = { label: "Shipping & Delivery", href: "/shipping" };
 const returnsPage = { label: "Returns & Refunds", href: "/returns" };
@@ -63,7 +62,9 @@ const returnsPage = { label: "Returns & Refunds", href: "/returns" };
  * All questions, shown on the FAQs page. The answers repeat what the shipping, returns and terms pages
  * promise, so change them together.
  */
-export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
+export const getFaqGroups = (
+  policy: Policy,
+): { id: string; title: string; faqs: Faq[] }[] => [
   {
     id: "products",
     title: "Products",
@@ -109,7 +110,7 @@ export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
     id: "orders",
     title: "Orders & payment",
     faqs: [
-      payment,
+      payment(policy),
       {
         question: "Is it safe to pay online?",
         answer:
@@ -132,7 +133,7 @@ export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
     id: "delivery",
     title: "Delivery",
     faqs: [
-      shipping,
+      shipping(policy),
       {
         question: "How long does delivery take?",
         answer: `Your parcel leaves us within ${policy.dispatchDays} working days. Most cities and towns take ${policy.deliveryDays} working days after that, hill districts and remote places ${policy.remoteDeliveryDays}.`,
@@ -152,7 +153,7 @@ export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
       {
         question: "Can I change my address after ordering?",
         answer:
-          "Yes, until the parcel leaves us. Contact us with your order number.",
+          "Yes, until the parcel leaves us. Open the order in your account and choose “Change address”.",
       },
     ],
   },
@@ -162,7 +163,7 @@ export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
     faqs: [
       {
         question: "What if my product arrives damaged or wrong?",
-        answer: `Tell us within ${policy.reportHours} hours of delivery and send your order number with photos of the box and the product. You get a replacement or a refund.`,
+        answer: `Tell us within ${policy.reportHours} hours of delivery: open the order in your account, choose “Report a problem” and add photos of the box and the product. You get a replacement or a refund.`,
         link: returnsPage,
       },
       {
@@ -182,12 +183,12 @@ export const faqGroups: { id: string; title: string; faqs: Faq[] }[] = [
     faqs: [
       {
         question: "How do I log in?",
-        answer: `Enter your mobile number, then the ${codeLength}-digit code you get for it. There is no password, and a new number gets its account the same way.`,
+        answer: "Enter your mobile number or email address, then the code we send you. There is no password, and new customers get their account the same way.",
       },
       {
         question: "Where are my saved products?",
         answer:
-          "Tap the heart on a product to save it. Your wishlist stays on the device and in the browser where you saved it.",
+          "Tap the heart on a product to save it. Log in, and your wishlist is the same on all your devices.",
         link: { label: "Wishlist", href: "/wishlist" },
       },
       {
