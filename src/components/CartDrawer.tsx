@@ -70,24 +70,24 @@ export default function CartDrawer() {
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
-      className="cart-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[420px] overflow-hidden bg-cream text-ink shadow-[-12px_0_40px_rgb(27_46_33/0.25)]"
+      className="cart-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[480px] overflow-hidden bg-cream text-ink shadow-[-12px_0_40px_rgb(27_46_33/0.25)]"
     >
       <div className="flex h-full flex-col">
         <div
-          className={`cart-body relative flex min-h-0 flex-1 flex-col overflow-clip ${lines.length > 0 ? "[--sky-y:-56px]" : ""}`}
+          className={`cart-body relative flex min-h-0 flex-1 flex-col overflow-clip ${lines.length > 0 ? "[--sky-y:-56px] sm:[--sky-y:-80px]" : ""}`}
         >
           <Image
             src="/images/footer/ridge.webp"
             alt=""
             width={1920}
             height={570}
-            sizes="620px"
-            className="pointer-events-none absolute bottom-0 left-1/2 w-[620px] max-w-none -translate-x-[62%] opacity-35"
+            sizes="700px"
+            className="pointer-events-none absolute bottom-0 left-1/2 w-[620px] max-w-none -translate-x-[62%] sm:w-[700px] opacity-35"
           />
           <div
             ref={skyRef}
             aria-hidden
-            className="cart-sky absolute inset-x-0 top-0 h-[300px]"
+            className="cart-sky absolute inset-x-0 top-0 h-[300px] sm:h-[342px]"
           />
           {/* No background: white over the mountains, dark as soon as the clouds come up. The light glow keeps
                 the dark letters readable on the last of the rocks. */}
@@ -119,12 +119,12 @@ export default function CartDrawer() {
             <span
               ref={skyEndRef}
               aria-hidden
-              className="absolute top-[calc(156px+var(--sky-y,0px))] h-px w-px"
+              className="absolute top-[calc(156px+var(--sky-y,0px))] sm:top-[calc(178px+var(--sky-y,0px))] h-px w-px"
             />
 
             {lines.length > 0 ? (
               <>
-                <ul className="mt-32 divide-y divide-sand border-b border-sand">
+                <ul className="mt-32 divide-y sm:mt-36 divide-sand border-b border-sand">
                   {lines.map((line) => (
                     <CartRow
                       key={`${line.product.slug} ${line.size.label}`}
@@ -153,7 +153,7 @@ export default function CartDrawer() {
               <section aria-labelledby="cart-more-title" className="pt-5">
                 <h3
                   id="cart-more-title"
-                  className="font-serif text-[22px] leading-[1.2] font-semibold text-forest"
+                  className="font-serif text-[22px] leading-[1.2] font-semibold text-forest sm:text-2xl"
                 >
                   More from the pantry
                 </h3>
@@ -199,7 +199,7 @@ export default function CartDrawer() {
                   close();
                   router.push("/checkout");
                 }}
-                className="h-12 max-w-[210px] flex-1 cursor-pointer rounded-full bg-forest text-[13px] font-bold tracking-[1.5px] text-white uppercase transition-colors hover:bg-moss disabled:cursor-default disabled:opacity-50"
+                className="h-12 max-w-[210px] flex-1 sm:max-w-[240px] cursor-pointer rounded-full bg-forest text-[13px] font-bold tracking-[1.5px] text-white uppercase transition-colors hover:bg-moss disabled:cursor-default disabled:opacity-50"
               >
                 Buy now
               </button>
@@ -241,20 +241,20 @@ function CartRow({
         onClick={onNavigate}
         tabIndex={-1}
         aria-hidden
-        className={`${photoTile} size-[84px]`}
+        className={`${photoTile} size-[84px] sm:size-[100px]`}
       >
         <Skeleton soft />
         <Image
           src={image}
           alt=""
           fill
-          sizes="84px"
+          sizes="(min-width: 640px) 100px, 84px"
           className="object-contain p-1.5"
         />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
         <div className="flex items-start justify-between gap-2">
-          <p className="font-serif text-[19px] leading-[1.15] font-semibold lining-nums">
+          <p className="font-serif text-[19px] leading-[1.15] font-semibold lining-nums sm:text-[22px]">
             <Link
               href={`/shop/${slug}`}
               onClick={onNavigate}
@@ -262,7 +262,7 @@ function CartRow({
             >
               {name}
             </Link>
-            <span className="block pt-0.5 font-sans text-xs leading-[1.3] font-medium text-umber">
+            <span className="block pt-0.5 font-sans text-xs leading-[1.3] font-medium text-umber sm:text-[13px]">
               {label}
             </span>
           </p>
@@ -302,7 +302,7 @@ function CartRow({
                 {formatPrice(originalPrice * quantity)}
               </s>
             )}
-            <span className="text-base font-bold">
+            <span className="text-base font-bold sm:text-lg">
               {formatPrice(price * quantity)}
             </span>
           </p>
@@ -321,20 +321,20 @@ function Suggestion({ product, onNavigate }: SuggestionProps) {
   const { addToCart } = useCartActions();
 
   return (
-    <li className="flex w-[148px] shrink-0 snap-start flex-col gap-2 rounded-xl border border-sand bg-ivory p-2">
+    <li className="flex w-[148px] shrink-0 sm:w-[168px] snap-start flex-col gap-2 rounded-xl border border-sand bg-ivory p-2">
       <Link
         href={`/shop/${slug}`}
         onClick={onNavigate}
         tabIndex={-1}
         aria-hidden
-        className={`${photoTile} h-[118px]`}
+        className={`${photoTile} h-[118px] sm:h-[136px]`}
       >
         <Skeleton soft />
         <Image
           src={image}
           alt=""
           fill
-          sizes="132px"
+          sizes="(min-width: 640px) 152px, 132px"
           className="object-contain p-1.5"
         />
         {discount > 0 && (
@@ -343,7 +343,7 @@ function Suggestion({ product, onNavigate }: SuggestionProps) {
           </span>
         )}
       </Link>
-      <p className="grow font-serif text-[17px] leading-[1.15] font-semibold lining-nums">
+      <p className="grow font-serif text-[17px] leading-[1.15] font-semibold lining-nums sm:text-[19px]">
         <Link
           href={`/shop/${slug}`}
           onClick={onNavigate}

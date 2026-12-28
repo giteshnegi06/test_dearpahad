@@ -2,7 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { HeroPackInfo, HeroPacks, usePackRing } from "./HeroPacks";
+import { HeroPacks, usePackRing } from "./HeroPacks";
 
 /** Tall screens, mostly phones. The film has its own version for them too. */
 const tall = "(max-aspect-ratio: 2/3)";
@@ -80,7 +80,6 @@ export default function Hero() {
       const scrolled = Math.max(window.scrollY, 0);
       if (needsHelp) {
         section.style.setProperty("--s", `${scrolled}px`);
-        section.style.setProperty("--p", `${scrolled / window.innerHeight}`);
       }
       setCovered(scrolled > window.innerHeight * 0.4);
       updateVideo();
@@ -180,7 +179,7 @@ export default function Hero() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_52%,rgb(16_30_40/0.5),transparent)]" />
         </div>
         <div className="absolute inset-x-0 top-0 h-(--stage)">
-          <HeroPacks ring={ring} />
+          <HeroPacks ring={ring} covered={covered} />
         </div>
       </div>
 
@@ -198,7 +197,6 @@ export default function Hero() {
           <i />
         </div>
       </div>
-      <HeroPackInfo ring={ring} hidden={covered} />
     </section>
   );
 }

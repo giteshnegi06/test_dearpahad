@@ -198,6 +198,20 @@ export function InstagramIcon() {
   );
 }
 
+export function FacebookIcon() {
+  return (
+    <svg
+      aria-hidden
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M9.6 22.5v-9.3H6.4V9.3h3.2V6.9c0-3.6 2-5.4 5.2-5.4 1.2 0 2.2.1 2.8.2v3.5h-1.9c-1.6 0-2 .8-2 2v2.1h3.8l-.6 3.9h-3.2v9.3z" />
+    </svg>
+  );
+}
+
 export function ThreadsIcon() {
   return (
     <svg

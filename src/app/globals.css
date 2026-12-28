@@ -923,12 +923,11 @@ img[data-broken] {
 }
 
 /* Hero cloud descent. The browser ties it to the scrolling by itself, see "cloud-rise". For browsers
-   that cannot do that, Hero.tsx sets --s (pixels scrolled) and --p (screens scrolled). */
+   that cannot do that, Hero.tsx sets --s (pixels scrolled). */
 .hero-scene {
   /* Keeps the cloud bank's negative margin inside, so the pinned video ends behind solid cloud. */
   display: flow-root;
   --s: 0px;
-  --p: 0;
   /* Width of one cloud tile. Every layer's height and offset scale with it. */
   --cloud-w: max(1300px, 111vw);
   /* Height of the pinned picture. Phones held sideways are lower than this, so there it scrolls a little. */
@@ -999,45 +998,12 @@ img[data-broken] {
   transition: opacity 0.6s;
 }
 
-/* The old name sinks away while the new one rises into its place. */
-.hero-pack-name {
-  opacity: 0;
-  transform: translateY(8px);
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      opacity 0.3s ease-in-out,
-      transform 0.3s ease-in-out;
-  }
-
-  &[data-current] {
-    opacity: 1;
-    transform: none;
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition-duration: 0.55s;
-      transition-delay: 0.08s;
-      transition-timing-function: ease-out;
-    }
-  }
-}
-
 @keyframes hero-float {
   from {
     transform: translate3d(0, -5px, 0);
   }
   to {
     transform: translate3d(0, 5px, 0);
-  }
-}
-
-/* The name and price travel up with the clouds and are gone before they reach the pack's label. */
-.hero-pack-info {
-  padding-bottom: 72px;
-
-  /* Each glass part fades by itself. Fading them together would switch off the blur behind them. */
-  > section > * {
-    opacity: calc(1 - var(--p) * 4);
   }
 }
 
@@ -1082,13 +1048,6 @@ img[data-broken] {
       animation-timeline: scroll(root block);
       animation-range: 0px var(--travel);
     }
-
-    .hero-pack-info > section > * {
-      opacity: 1;
-      animation: info-leave linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 25vh;
-    }
   }
 }
 
@@ -1098,12 +1057,6 @@ img[data-broken] {
   }
   to {
     transform: translate3d(0, calc(var(--travel) * var(--lag)), 0);
-  }
-}
-
-@keyframes info-leave {
-  to {
-    opacity: 0;
   }
 }
 
@@ -1464,18 +1417,8 @@ img[data-broken] {
   }
 }
 
-/* The cart button lies at the bottom of the screen, so the name and price in the hero move up. */
-body:has(.floating-cart) .hero-pack-info {
-  padding-bottom: 132px;
-}
-
-/* A phone held sideways has no height for that, so there the two lie side by side. */
+/* On a phone held sideways the cart button would lie on the pack in the hero, so there it moves aside. */
 @media (height < 30rem) and (width >= 52rem) {
-  body:has(.floating-cart) .hero-pack-info {
-    justify-content: flex-start;
-    padding-bottom: 72px;
-  }
-
   div:has(> .floating-cart) {
     justify-content: flex-end;
   }
@@ -1511,6 +1454,13 @@ html:has(.cart-drawer[open], .filter-sheet[open], .login-popup[open]) {
       no-repeat,
     linear-gradient(#444a50 60%, transparent 85%) 0 var(--sky-y, 0) / 100% 300px
       no-repeat;
+
+  /* The panel is wider here, and the peak grows with it. */
+  @media (width >= 40rem) {
+    background-size:
+      490px auto,
+      100% 342px;
+  }
 }
 
 /* The products fade out below the title, which has no background of its own. That would fade the sky too,

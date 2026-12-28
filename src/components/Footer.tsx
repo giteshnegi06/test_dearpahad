@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { careEmail } from "@/data/contact";
 import FooterBar from "./FooterBar";
-import { BankIcon, CashIcon, InstagramIcon, ThreadsIcon } from "./icons";
+import { CashIcon, FacebookIcon, InstagramIcon, ThreadsIcon } from "./icons";
 import FooterScene from "./FooterScene";
 import RevealOnScroll from "./RevealOnScroll";
 
@@ -35,27 +35,34 @@ const socialLinks = [
     icon: <InstagramIcon />,
   },
   {
+    name: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61597918570420",
+    icon: <FacebookIcon />,
+  },
+  {
     name: "Threads",
     href: "https://www.threads.com/@dearpahad",
     icon: <ThreadsIcon />,
   },
 ];
 
-const paymentLogos = [
-  { name: "UPI", src: "/icons/payments/upi.svg", width: 40, height: 14 },
-  { name: "Visa", src: "/icons/payments/visa.svg", width: 34, height: 11 },
-  {
-    name: "Mastercard",
-    src: "/icons/payments/mastercard.svg",
-    width: 29,
-    height: 18,
-  },
-  { name: "RuPay", src: "/icons/payments/rupay.svg", width: 42, height: 11 },
-];
+// Only cash on delivery for now. Once online payment works, bring back these logos, their list items
+// below, and "Net Banking" with BankIcon from ./icons.
+// const paymentLogos = [
+//   { name: "UPI", src: "/icons/payments/upi.svg", width: 40, height: 14 },
+//   { name: "Visa", src: "/icons/payments/visa.svg", width: 34, height: 11 },
+//   {
+//     name: "Mastercard",
+//     src: "/icons/payments/mastercard.svg",
+//     width: 29,
+//     height: 18,
+//   },
+//   { name: "RuPay", src: "/icons/payments/rupay.svg", width: 42, height: 11 },
+// ];
 
-// These two have no brand logo.
+// These have no brand logo.
 const paymentLabels = [
-  { name: "Net Banking", icon: <BankIcon /> },
+  // { name: "Net Banking", icon: <BankIcon /> },
   { name: "Cash on Delivery", icon: <CashIcon /> },
 ];
 
@@ -175,12 +182,12 @@ export default function Footer() {
               </Link>
             </span>
           </p>
-          {/* On phones everything shrinks a little with the screen, so all six stay in one line. */}
+          {/* On phones everything shrinks a little with the screen, so all of them stay in one line. */}
           <ul
             aria-label="Payment options"
             className="flex justify-center gap-[clamp(3px,1.2vw,6px)]"
           >
-            {paymentLogos.map(({ name, src, width, height }) => (
+            {/* paymentLogos.map(({ name, src, width, height }) => (
               <li
                 key={name}
                 className={`${paymentBadge} w-[clamp(28px,9.4vw,52px)]`}
@@ -193,7 +200,7 @@ export default function Footer() {
                   className="h-auto max-w-[78%] sm:max-w-none"
                 />
               </li>
-            ))}
+            )) */}
             {paymentLabels.map(({ name, icon }) => (
               <li
                 key={name}

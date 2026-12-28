@@ -52,6 +52,7 @@ export const organization = {
   },
   sameAs: [
     "https://www.instagram.com/dearpahad",
+    "https://www.facebook.com/profile.php?id=61597918570420",
     "https://www.threads.com/@dearpahad",
   ],
   hasMerchantReturnPolicy: {
